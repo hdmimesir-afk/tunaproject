@@ -421,5 +421,5 @@ enabled = true
 project_id = "dojqzlzvwpnwdnkdasnz"
 
 [remotes.produksi.auth]
-site_url = "https://katalis-erp.vercel.app"
-additional_redirect_urls = ["https://katalis-erp.vercel.app/**"]
+site_url = "https://www.erpkatalis.com"
+additional_redirect_urls = ["https://erpkatalis.com/**", "https://www.erpkatalis.com/**", "https://katalis-erp.vercel.app/**"]

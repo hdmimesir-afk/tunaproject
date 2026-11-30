@@ -98,15 +98,15 @@ export const BAB: Bab[] = [
       },
       {
         judul: "Masuk sehari-hari",
-        langkah: ["Buka katalis-erp.vercel.app.", "Isi Email dan Kata sandi.", "Tekan Masuk. Langsung dibawa ke Dashboard."],
+        langkah: ["Buka erpkatalis.com.", "Isi Email dan Kata sandi.", "Tekan Masuk. Langsung dibawa ke Dashboard."],
         gambar: "00-login",
         keterangan: "Halaman masuk.",
       },
       {
         judul: "Pasang di HP kayak aplikasi",
         langkah: [
-          "Android (Chrome): buka katalis-erp.vercel.app, masuk, tekan Menu di bawah, terus tekan Pasang aplikasi di HP ini. Kalau tombolnya nggak ada, tekan titik tiga di pojok kanan atas Chrome, terus Instal aplikasi.",
-          "iPhone (Safari): buka katalis-erp.vercel.app di Safari, tekan tombol Bagikan, terus pilih Tambah ke Layar Utama.",
+          "Android (Chrome): buka erpkatalis.com, masuk, tekan Menu di bawah, terus tekan Pasang aplikasi di HP ini. Kalau tombolnya nggak ada, tekan titik tiga di pojok kanan atas Chrome, terus Instal aplikasi.",
+          "iPhone (Safari): buka erpkatalis.com di Safari, tekan tombol Bagikan, terus pilih Tambah ke Layar Utama.",
           "Ikon KATALIS muncul di layar utama. Bukanya dari situ, tampilannya penuh tanpa bilah browser.",
         ],
         catatan: "Aplikasinya tetap butuh internet buat ambil data terbaru. Isinya ikut update sendiri, nggak perlu pasang ulang.",
