@@ -3,7 +3,9 @@
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Btn, Field, TextIn } from "@/components/ui";
+import { MUTED } from "@/components/ui/tokens";
 import { masuk, type HasilForm } from "@/lib/actions/auth";
+import { SandiIn } from "./SandiIn";
 
 export function LoginForm() {
   const params = useSearchParams();
@@ -17,12 +19,17 @@ export function LoginForm() {
       {tautanMati && !state?.error && <Pesan>Tautan sudah tidak berlaku atau udah kepakai. Minta tautan baru aja ke pengelola akses.</Pesan>}
       {state?.error && <Pesan>{state.error}</Pesan>}
       <Field label="Email" error={state?.kolom?.email?.[0]}>
-        <TextIn name="email" type="email" autoComplete="username" required />
+        <TextIn name="email" type="email" autoComplete="username" inputMode="email" placeholder="nama@katalis.com" required />
       </Field>
       <Field label="Kata sandi" error={state?.kolom?.password?.[0]}>
-        <TextIn name="password" type="password" autoComplete="current-password" required />
+        <SandiIn name="password" autoComplete="current-password" required />
       </Field>
-      <Btn type="submit" full disabled={pending}>{pending ? "Memeriksa..." : "Masuk"}</Btn>
+      <div className="pt-1">
+        <Btn type="submit" full disabled={pending}>{pending ? "Memeriksa..." : "Masuk"}</Btn>
+      </div>
+      <p className="text-center text-[12.5px] leading-relaxed" style={{ color: MUTED }}>
+        Lupa kata sandi atau belum punya akun? Hubungi pengelola akses.
+      </p>
     </form>
   );
 }

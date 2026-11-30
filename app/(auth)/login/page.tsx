@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "KATALIS ERP | Masuk" };
 
 export default function LoginPage() {
   return (
-    <AuthCard judul="Masuk">
+    <AuthCard judul="Masuk" sub="Pakai email dan kata sandi akun kamu.">
       {supabaseConfigured ? (
         // useSearchParams membaca permintaan, jadi diletakkan di dalam Suspense.
         <Suspense fallback={<div className="mt-5 h-48" />}>
