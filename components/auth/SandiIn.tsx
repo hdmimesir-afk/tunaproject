@@ -16,7 +16,8 @@ export function SandiIn(p: Omit<React.InputHTMLAttributes<HTMLInputElement>, "ty
       <button
         type="button"
         onClick={() => setLihat((v) => !v)}
-        aria-label={lihat ? "Sembunyiin kata sandi" : "Lihat kata sandi"}
+        /* Labelnya sengaja nggak pakai kata "kata sandi" biar nggak ketuker sama kolomnya (getByLabel di tes e2e). */
+        aria-label={lihat ? "Sembunyiin isian" : "Tampilin isian"}
         aria-pressed={lihat}
         className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl transition hover:bg-[#F1F3F7]"
         style={{ color: MUTED }}
