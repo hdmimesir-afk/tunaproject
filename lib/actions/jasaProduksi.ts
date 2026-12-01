@@ -41,7 +41,7 @@ const FormTarif = z.object({
 
 /** Simpan tarif per kg semua kelompok sekaligus. Kosong = nol (belum diisi). */
 export async function simpanTarifJasa(_: HasilForm, fd: FormData): Promise<HasilForm> {
-  const tolak = await izin("penjualan.write");
+  const tolak = await izin("tarif_jasa.kelola");
   if (tolak) return tolak;
   const p = FormTarif.safeParse(Object.fromEntries(fd.entries()));
   if (!p.success) return { kolom: z.flattenError(p.error).fieldErrors };
@@ -67,7 +67,7 @@ const FormTagihan = z.object({
 
 /** Bikin tagihan satu batch (invoice langsung terbit), atau perbarui yang udah ada (wajib alasan). Baris tanpa berat dilewatin. */
 export async function simpanTagihanJasa(_: HasilForm, fd: FormData): Promise<HasilForm> {
-  const tolak = (await izin("penjualan.write")) ?? (await izin("invoice.write"));
+  const tolak = (await izin("tarif_jasa.kelola")) ?? (await izin("invoice.write"));
   if (tolak) return tolak;
   const p = FormTagihan.safeParse(Object.fromEntries(fd.entries()));
   if (!p.success) return { kolom: z.flattenError(p.error).fieldErrors };

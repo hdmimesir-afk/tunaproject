@@ -12,7 +12,7 @@ update public.profiles set role_id = 'finance', aktif = true, nama = 'Finance 33
 update public.profiles set role_id = 'owner', aktif = true, nama = 'Owner 33' where user_id = '00000000-0000-0000-0000-000000000333';
 insert into public.suppliers (id, nama) values ('10000000-0000-0000-0000-000000000331', 'Pemasok 33');
 
-select is((select count(*)::int from public.role_permissions where role_id = 'super_admin'), 47, 'Super Admin pegang 47 izin');
+select is((select count(*)::int from public.role_permissions where role_id = 'super_admin'), 48, 'Super Admin pegang 48 izin');
 select is((select semua_izin from public.roles where id = 'super_admin'), false, 'tapi bukan tanda Owner (semua_izin tetap punya Owner)');
 
 set local role authenticated;

@@ -57,9 +57,9 @@ async function Data({ lini, searchParams }: { lini: LiniBiaya; searchParams: Sp 
     : [[], [], {}];
   return (
     <>
-      {lini === "jasa" && boleh(sesi, "penjualan.read") && (
+      {lini === "jasa" && boleh(sesi, "tarif_jasa.kelola") && (
         <Suspense fallback={<div className="h-48 rounded-[26px] bg-white/50" />}>
-          <JasaProduksiData bolehTulis={boleh(sesi, "penjualan.write") && boleh(sesi, "invoice.write")} hariIni={hari} />
+          <JasaProduksiData bolehTulis={boleh(sesi, "invoice.write")} hariIni={hari} />
         </Suspense>
       )}
       <KeuanganKelola lini={lini} ringkasLini={ringkas}
