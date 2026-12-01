@@ -5,7 +5,7 @@ import { Btn, Field, Inner, Modal, Pill, TextIn } from "@/components/ui";
 import { KonfirmasiDua } from "@/components/ui/KonfirmasiDua";
 import { INK, MUTED } from "@/components/ui/tokens";
 import type { HasilForm } from "@/lib/actions/auth";
-import { aturKondisiHasil, mintaPerbaikan, periksaProduksi, selesaikanProduksi, setujuiProduksi, simpanEkor, simpanKomponen, simpanLoinTotal, simpanTotalLoin } from "@/lib/actions/produksi";
+import { aturKondisiHasil, aturPerlakuanLoin, mintaPerbaikan, periksaProduksi, selesaikanProduksi, setujuiProduksi, simpanEkor, simpanKomponen, simpanLoinTotal, simpanTotalLoin } from "@/lib/actions/produksi";
 import type { DetailProduksi as Detail } from "@/lib/data/produksi";
 import { tanggal, waktu } from "@/lib/format";
 import { gramKeTeks, keGram, tampilKg } from "@/lib/logic/grid";
@@ -86,6 +86,29 @@ function KondisiHasil({ produksiId, kondisi, bolehUbah, sudahStok }: { produksiI
           : sudahStok ? "Stok hasil produksi ini ikut berubah kalau kondisinya diganti."
             : "Hasilnya masuk stok dengan kondisi ini begitu produksinya disetujui Owner."}
       </p>
+      <Pesan state={state} />
+    </form>
+  );
+}
+
+/* ------------------------------------------------ loin CO atau natural */
+/** Nentuin kelompok tarif jasa produksi (1 Des 2026): semua loin di produksi ini ditagih sebagai Loin CO atau Loin natural. */
+function PerlakuanLoin({ produksiId, nilai, bolehUbah }: { produksiId: string; nilai: "co" | "natural"; bolehUbah: boolean }) {
+  const [state, action, pending] = useActionState<HasilForm, FormData>(aturPerlakuanLoin, undefined);
+  return (
+    <form action={action} className="space-y-2">
+      <input type="hidden" name="produksiId" value={produksiId} />
+      <div role="radiogroup" aria-label="Loin CO atau natural" className="grid grid-cols-2 gap-1 rounded-2xl bg-white p-1 sm:w-80">
+        {(["natural", "co"] as const).map((k) => (
+          <button key={k} type="submit" name="perlakuan" value={k} role="radio" aria-checked={nilai === k}
+            disabled={!bolehUbah || pending || nilai === k}
+            className="h-10 rounded-xl text-[13.5px] font-medium disabled:cursor-default"
+            style={nilai === k ? { background: INK, color: "#fff" } : { color: bolehUbah ? INK : MUTED }}>
+            {k === "co" ? "CO" : "Natural"}
+          </button>
+        ))}
+      </div>
+      <p className="text-[12px]" style={{ color: MUTED }}>Semua loin di produksi ini ditagih ke pemilik ikan pakai tarif Loin {nilai === "co" ? "CO" : "natural"}.</p>
       <Pesan state={state} />
     </form>
   );
@@ -389,6 +412,12 @@ export function DetailProduksi({ detail, grade, samping, pengguna, batas, bolehT
       <Bagian judul="Kondisi hasil">
         <KondisiHasil produksiId={p.id} kondisi={detail.kondisi} bolehUbah={bolehTulis} sudahStok={!!p.sudah_stok} />
       </Bagian>
+
+      {jasa && p.perlakuan_loin && (
+        <Bagian judul="Loin CO atau natural">
+          <PerlakuanLoin produksiId={p.id} nilai={p.perlakuan_loin} bolehUbah={bolehTulis} />
+        </Bagian>
+      )}
 
       {jasa ? (
         <Bagian judul="Ikan dari PT">

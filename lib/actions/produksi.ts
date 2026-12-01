@@ -403,6 +403,14 @@ export async function aturKondisiHasil(_: HasilForm, fd: FormData): Promise<Hasi
     p.data.kondisi === "fresh" ? "Hasilnya dicatat fresh." : "Hasilnya dicatat beku.");
 }
 
+/** Loin CO atau natural (1 Des 2026): nentuin kelompok tarif jasa produksi semua loin di produksi ini. */
+export async function aturPerlakuanLoin(_: HasilForm, fd: FormData): Promise<HasilForm> {
+  const p = Id.extend({ perlakuan: z.enum(["co", "natural"]) }).safeParse(Object.fromEntries(fd.entries()));
+  if (!p.success) return { error: "Pilih CO atau Natural." };
+  return panggil("produksi.write", "atur_perlakuan_loin", { p_production: p.data.produksiId, p_perlakuan: p.data.perlakuan },
+    p.data.perlakuan === "co" ? "Loinnya dicatat CO." : "Loinnya dicatat natural.");
+}
+
 export async function selesaikanProduksi(_: HasilForm, fd: FormData): Promise<HasilForm> {
   const p = Id.safeParse(Object.fromEntries(fd.entries()));
   if (!p.success) return { error: "Produksinya nggak valid." };

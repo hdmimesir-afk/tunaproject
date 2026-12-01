@@ -13,6 +13,7 @@ const LABEL: Record<string, string> = {
   loin_berat_total: "Total berat loin habis fillet", loin_jumlah_total: "Jumlah keping loin",
   pajak_aktif: "Pakai pajak", pajak_persen: "Pajak (%)", diskon_jenis: "Jenis diskon", diskon_nilai: "Diskon", keterangan: "", aktif: "Aktif", spesies: "Spesies",
   baris: "Isi pesanan", pemilik: "Pemilik", produk: "Produk", kondisi: "Kondisi", kg_kirim: "kirim", kg_diterima: "diterima", unit: "",
+  harga_per_kg: "Tarif per kg", perlakuan_loin: "Loin", kelompok: "",
 };
 
 function teks(v: unknown, nama: Record<string, string>): string {

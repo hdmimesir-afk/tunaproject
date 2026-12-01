@@ -42,6 +42,8 @@ export type ProduksiBaris = {
   /** Total berat loin dan jumlah potong loin sebelum digrading (24 Nov 2026, boleh kosong). */
   loin_berat_total?: number | null;
   loin_jumlah_total?: number | null;
+  /** Loin CO atau natural (1 Des 2026), buat kelompok tarif jasa produksi. Kosong sebelum migrasinya jalan. */
+  perlakuan_loin?: "co" | "natural" | null;
 };
 
 /** Lot asal produksi: berat lot, jumlah ekor, dan grade tuna utuhnya (berat dibayar per grade). */

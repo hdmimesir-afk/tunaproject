@@ -37,6 +37,7 @@ const PILL: Record<string, [string, string]> = {
   Terkirim: ["#DDF3E8", "#0B6B4A"], Dibatalkan: ["#FBE5E3", "#A8322B"],
   Aman: ["#DDF3E8", "#0B6B4A"], Cukup: ["#DDF3E8", "#0B6B4A"], Longgar: ["#DDF3E8", "#0B6B4A"], Terisi: ["#E4EEFB", "#2D5F9A"], "Hampir penuh": ["#FBF0D5", "#8A5A00"], Penuh: ["#FBE5E3", "#A8322B"], Kosong: ["#ECEDF1", "#5A5F68"], Menipis: ["#FBF0D5", "#8A5A00"], Habis: ["#FBE5E3", "#A8322B"],
   Aktif: ["#DDF3E8", "#0B6B4A"], Nonaktif: ["#ECEDF1", "#5A5F68"], "Tanpa peran": ["#FBF0D5", "#8A5A00"],
+  "Belum ditagih": ["#FBF0D5", "#8A5A00"], Ditagih: ["#DDF3E8", "#0B6B4A"], "Berat berubah": ["#FBF0D5", "#8A5A00"],
 };
 export const Pill = ({ t }: { t: string }) => {
   const [bg, fg] = PILL[t] ?? ["#ECEDF1", MUTED];
