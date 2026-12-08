@@ -180,12 +180,18 @@ function FormTagihan({ b, tarif, hariIni, onSelesai }: { b: BatchJasa; tarif: Ta
 export function TagihanJasaBatch({ batch, tarif, bolehTulis, hariIni }: { batch: BatchJasa[]; tarif: TarifJasa[]; bolehTulis: boolean; hariIni: string }) {
   const [buka, setBuka] = useState<BatchJasa | null>(null);
   const belum = batch.filter((b) => !b.order_id && b.berat.length > 0).length;
+  // Proyek yang belum ada produksi nggak ada yang bisa ditagih, jadi dilipat di bawah biar daftarnya nggak penuh.
+  const isi = batch.filter((b) => b.order_id || b.jumlah_produksi > 0);
+  const kosong = batch.filter((b) => !b.order_id && b.jumlah_produksi === 0);
+  const kunci = (b: BatchJasa) => (b.nama || b.kode).trim().toLowerCase();
+  const dobel = (b: BatchJasa) => batch.filter((x) => kunci(x) === kunci(b)).length > 1;
   return (
     <Card title="Tagihan jasa per batch">
       <div className="space-y-1.5 px-1 pb-1" data-testid="tagihan-jasa-batch">
         {batch.length === 0 && <p className="px-1.5 pb-1 text-[13px]" style={{ color: MUTED }}>Belum ada proyek jasa proses loin.</p>}
         {batch.length > 0 && belum > 0 && <p className="px-1.5 text-[12.5px]" style={{ color: MUTED }}>{belum} batch udah ada hasil produksinya tapi belum ditagih.</p>}
-        {batch.map((b) => {
+        {batch.length > 0 && isi.length === 0 && <p className="px-1.5 pb-1 text-[13px]" style={{ color: MUTED }}>Belum ada batch yang ada hasil produksinya.</p>}
+        {isi.map((b) => {
           const { gram } = beratPerKelompok(b.berat);
           const totalGram = KELOMPOK_JASA.reduce((a, k) => a + gram[k], 0);
           const ubah = beratBerubah(b);
@@ -196,6 +202,7 @@ export function TagihanJasaBatch({ batch, tarif, bolehTulis, hariIni }: { batch:
                   <span className="text-[13.5px] font-semibold" style={{ color: INK }}>{b.nama || b.kode}</span>
                   <Pill t={b.order_id ? "Ditagih" : "Belum ditagih"} />
                   {ubah && <Pill t="Berat berubah" />}
+                  {dobel(b) && <Pill t="Nama dobel" />}
                 </div>
                 <p className="mt-0.5 text-[12px]" style={{ color: MUTED }}>
                   {b.kode} · {b.pt_nama ?? "PT belum diisi"} · {b.jumlah_produksi} produksi{b.tanggal_awal ? ` sejak ${tanggal(b.tanggal_awal)}` : ""} · hasil ditagih {kgTeks(totalGram / 1000)}
@@ -217,6 +224,22 @@ export function TagihanJasaBatch({ batch, tarif, bolehTulis, hariIni }: { batch:
             </div>
           );
         })}
+        {kosong.length > 0 && (
+          <details className="rounded-2xl bg-white px-3.5 py-3">
+            <summary className="cursor-pointer text-[13px] font-medium" style={{ color: INK }}>
+              {kosong.length} proyek belum ada produksi{kosong.some(dobel) ? ", ada nama yang dobel" : ""}
+            </summary>
+            <ul className="mt-2 space-y-1.5">
+              {kosong.map((b) => (
+                <li key={b.cycle_id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]" style={{ color: MUTED }}>
+                  <b className="font-medium" style={{ color: INK }}>{b.nama || b.kode}</b>
+                  <span>{b.kode} · {b.pt_nama ?? "PT belum diisi"}</span>
+                  {dobel(b) && <Pill t="Nama dobel" />}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </div>
       {buka && (
         <Modal title={`Tagihan ${buka.nama || buka.kode}`} onClose={() => setBuka(null)} lebar>
