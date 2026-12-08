@@ -9,6 +9,9 @@ const nextConfig = {
   // Tombol bawaan Next.js di pojok bawah (mode dev) disembunyikan, biar nggak nongol di layar contoh /update. Galat tetap muncul.
   devIndicators: false,
   turbopack: { root },
+  // exceljs cuma dipakai di browser (unduh dan impor Excel). Di server jangan dibundel: unzipper versi tambalan keamanan
+  // nyebut @aws-sdk/client-s3 yang opsional dan nggak dipasang, bikin build gagal.
+  serverExternalPackages: ["exceljs"],
   // Pola data dan sesi sistem ERP mengikuti Cache Components (lihat AGENTS.md).
   cacheComponents: true,
   partialPrefetching: true,
