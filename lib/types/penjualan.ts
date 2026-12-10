@@ -1,3 +1,5 @@
+import type { MetodeBayar } from "./pembayaran";
+
 import type { StatusTagihan } from "@/lib/logic/penjualan";
 
 export type Pesanan = {
@@ -79,7 +81,7 @@ export type Invoice = {
   hari_telat: number;
 };
 
-export type PembayaranPembeli = { id: string; kode: string; invoice_id: string; jumlah: number; tanggal: string; catatan: string };
+export type PembayaranPembeli = { metode_bayar: MetodeBayar | null; id: string; kode: string; invoice_id: string; jumlah: number; tanggal: string; catatan: string };
 export type UnitJual = { id: string; kode: string; label: string; sisaKg: number; tersediaKg: number };
 /** Hasil produksi yang belum bisa dijual: belum dimasukkan ke stok, atau masih menunggu pemeriksaan QC / persetujuan Owner. */
 export type HasilTertunda = { kode: string; sebab: "belum_stok" | "tunggu_qc" | "tunggu_owner"; kg: number };

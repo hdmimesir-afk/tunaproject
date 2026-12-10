@@ -1,3 +1,5 @@
+import type { MetodeBayar } from "./pembayaran";
+
 /* Bentuk baris dari view dan tabel Fase 2. Angka numeric dari PostgREST datang sebagai number. */
 
 export type StatusPO = "draf" | "diajukan" | "perlu_revisi" | "disetujui" | "ditolak";
@@ -138,6 +140,7 @@ export type EkorLot = {
 };
 
 export type BayarBaris = {
+  metode_bayar: MetodeBayar | null;
   id: string;
   kode: string;
   po_id: string;

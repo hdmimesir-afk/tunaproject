@@ -1,5 +1,8 @@
 "use client";
 
+import { BuktiPembayaran, PilihMetodeBayar } from "@/components/pembayaran/Pembayaran";
+import { LABEL_METODE_BAYAR } from "@/lib/types/pembayaran";
+
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { DaftarDokumen, Unggah } from "@/components/dokumen/Dokumen";
@@ -249,6 +252,7 @@ function KoreksiUangMasuk({ b, onSelesai }: { b: PembayaranPembeli; onSelesai: (
         <Field label="Jumlah" error={state?.kolom?.jumlah?.[0]}><TextIn name="jumlah" inputMode="decimal" defaultValue={String(b.jumlah).replace(".", ",")} required /></Field>
         <Field label="Tanggal" error={state?.kolom?.tanggal?.[0]}><TextIn name="tanggal" type="date" defaultValue={b.tanggal} required /></Field>
       </div>
+      <PilihMetodeBayar metode={b.metode_bayar} wajib={b.metode_bayar !== null} error={state?.kolom?.metode?.[0]} />
       <Field label="Catatan"><TextIn name="catatan" maxLength={300} defaultValue={b.catatan} /></Field>
       <Field label="Alasan koreksi" error={state?.kolom?.alasan?.[0]}><TextIn name="alasan" maxLength={500} required /></Field>
       <Btn type="submit" size="sm" full disabled={pending}>{pending ? "Menyimpan..." : "Simpan koreksi"}</Btn>
@@ -365,6 +369,7 @@ function FormBayar({ inv, hariIni }: { inv: Invoice; hariIni: string }) {
         <Field label={`Jumlah (sisa ${rp(inv.sisa)})`} error={state?.kolom?.jumlah?.[0]}><TextIn name="jumlah" inputMode="decimal" value={jumlah} onChange={(e) => setJumlah(e.target.value)} required /></Field>
         <Field label="Tanggal" error={state?.kolom?.tanggal?.[0]}><TextIn name="tanggal" type="date" defaultValue={hariIni} required /></Field>
       </div>
+      <PilihMetodeBayar error={state?.kolom?.metode?.[0]} />
       <Field label="Catatan" hint="Misalnya DP atau pelunasan."><TextIn name="catatan" maxLength={300} /></Field>
       <KonfirmasiDua size="sm" label="Catat pembayaran masuk" labelYa="Ya, catat pembayaran" pending={pending} pesan={`Catat uang masuk ${rp(bacaAngka(jumlah) || 0)} buat ${inv.kode}?`} />
     </form>
@@ -420,7 +425,7 @@ function InvoiceModal({ d, bolehInvoice, bolehBayar, bolehDokumen, hariIni, kore
         {d.pembayaran.length === 0 && <p className="text-[13px]" style={{ color: MUTED }}>Belum ada pembayaran.</p>}
         {d.pembayaran.map((b) => (
           <div key={b.id} className="rounded-2xl bg-white p-3.5">
-            <div className="flex justify-between text-[13px]"><span style={{ color: INK }}>{b.kode} · {tanggal(b.tanggal)}{b.catatan ? ` · ${b.catatan}` : ""}</span><b style={{ color: INK }}>{rp(b.jumlah)}</b></div>
+            <div className="flex justify-between text-[13px]"><span style={{ color: INK }}>{b.kode} · {tanggal(b.tanggal)} · {b.metode_bayar ? LABEL_METODE_BAYAR[b.metode_bayar] : "Metode belum dicatat"}{b.catatan ? ` · ${b.catatan}` : ""}</span><b style={{ color: INK }}>{rp(b.jumlah)}</b></div>
             {bolehBayar && koreksiId !== b.id && (
               <div className="mt-1.5 flex justify-end"><Btn size="sm" v="ghost" onClick={() => setKoreksiId(b.id)}>Koreksi</Btn></div>
             )}
@@ -434,13 +439,7 @@ function InvoiceModal({ d, bolehInvoice, bolehBayar, bolehDokumen, hariIni, kore
             )}
             <RiwayatKoreksi daftar={koreksi.filter((k) => k.ref_id === b.id)} pengguna={pengguna} />
             <div className="mt-2 space-y-2">
-              <DaftarDokumen dokumen={d.dokumen.filter((x) => x.ref_tabel === "customer_payments" && x.ref_id === b.id)} kosong="Belum ada bukti transfer." />
-              {bolehDokumen && (
-                <div className="flex flex-wrap gap-2">
-                  <Unggah refTabel="customer_payments" refId={b.id} jenis="bukti_transfer" label="Lampirkan bukti transfer" />
-                  <Unggah refTabel="customer_payments" refId={b.id} jenis="kwitansi" label="Lampirkan kwitansi" />
-                </div>
-              )}
+              <BuktiPembayaran refTabel="customer_payments" refId={b.id} metode={b.metode_bayar} dokumen={d.dokumen} bolehUnggah={bolehDokumen} />
             </div>
           </div>
         ))}

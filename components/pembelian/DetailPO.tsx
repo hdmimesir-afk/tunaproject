@@ -1,5 +1,8 @@
 "use client";
 
+import { BuktiPembayaran, PilihMetodeBayar } from "@/components/pembayaran/Pembayaran";
+import { LABEL_METODE_BAYAR } from "@/lib/types/pembayaran";
+
 import { useActionState, useEffect, useState } from "react";
 import { Btn, Field, Inner, Modal, Pill, TextIn } from "@/components/ui";
 import { INK, MUTED } from "@/components/ui/tokens";
@@ -83,6 +86,7 @@ function FormBayar({ poId, total, sisa, hariIni, sudahBayar }: { poId: string; t
           <TextIn name="tanggal" type="date" value={tgl} onChange={(e) => setTgl(e.target.value)} required />
         </Field>
       </div>
+      <PilihMetodeBayar error={state?.kolom?.metode?.[0]} />
       <Field label="Catatan" hint="Keisi otomatis dari tombol termin, boleh diubah."><TextIn name="catatan" maxLength={300} value={catatan} onChange={(e) => setCatatan(e.target.value)} /></Field>
       <KonfirmasiDua size="sm" label="Catat pembayaran" labelYa="Ya, catat pembayaran" pending={pending}
         pesan={`Catat pembayaran ${rp(Number(jumlah) || 0)} buat PO ini? Cek dulu nominalnya udah benar.`} />
@@ -288,17 +292,15 @@ export function DetailPO({ detail, kelengkapan, pengguna, pemasok, siklus, boleh
             {bayar.map((b) => (
               <div key={b.id} className="rounded-2xl bg-white p-3.5" style={b.batal ? { opacity: 0.6 } : undefined}>
                 <div className="flex items-center justify-between gap-3 text-[13px]">
-                  <span style={{ color: INK }}>{b.kode} · {tanggal(b.tanggal)}{b.catatan && ` · ${b.catatan}`}</span>
+                  <span style={{ color: INK }}>{b.kode} · {tanggal(b.tanggal)} · {b.metode_bayar ? LABEL_METODE_BAYAR[b.metode_bayar] : "Metode belum dicatat"}{b.catatan && ` · ${b.catatan}`}</span>
                   <b style={{ color: INK, textDecoration: b.batal ? "line-through" : undefined }}>{rp(b.jumlah)}</b>
                 </div>
                 {b.batal ? (
                   <p className="mt-1 text-[12.5px]" style={{ color: "#A8322B" }}>Dibatalkan: {b.alasan_batal}</p>
                 ) : (
                   <div className="mt-2 space-y-2">
-                    <DaftarDokumen dokumen={dokumen.filter((d) => d.ref_tabel === "payments" && d.ref_id === b.id)} kosong={buktiWajib ? "Bukti transfer belum ada, padahal wajib." : "Belum ada bukti transfer."} />
+                    <BuktiPembayaran refTabel="payments" refId={b.id} metode={b.metode_bayar} dokumen={dokumen} bolehUnggah={bolehDokumen} wajib={buktiWajib} />
                     <div className="flex flex-wrap gap-2">
-                      {bolehDokumen && <Unggah refTabel="payments" refId={b.id} jenis="bukti_transfer" label="Lampirkan bukti transfer" />}
-                      {bolehDokumen && <Unggah refTabel="payments" refId={b.id} jenis="kwitansi" label="Lampirkan kwitansi" />}
                       {bolehBayar && <BatalBayar b={b} />}
                     </div>
                   </div>

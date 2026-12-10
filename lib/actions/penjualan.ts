@@ -258,9 +258,9 @@ export async function batalkanInvoice(_: HasilForm, fd: FormData): Promise<Hasil
 }
 
 export async function terimaPembayaran(_: HasilForm, fd: FormData): Promise<HasilForm> {
-  const p = z.object({ invoiceId: z.uuid(), jumlah: Harga, tanggal: z.iso.date("Isi tanggal"), catatan: z.string().trim().max(300) }).safeParse(Object.fromEntries(fd.entries()));
+  const p = z.object({ invoiceId: z.uuid(), metode: z.enum(["transfer", "tunai"], "Pilih metode pembayaran"), jumlah: Harga, tanggal: z.iso.date("Isi tanggal"), catatan: z.string().trim().max(300) }).safeParse(Object.fromEntries(fd.entries()));
   if (!p.success) return { kolom: z.flattenError(p.error).fieldErrors };
-  return panggil("terima_bayar.write", "terima_pembayaran", { p_invoice: p.data.invoiceId, p_jumlah: p.data.jumlah, p_tanggal: p.data.tanggal, p_catatan: p.data.catatan }, "Pembayaran udah dicatat. Kalau ada bukti transfer, lampirkan sekalian.");
+  return panggil("terima_bayar.write", "terima_pembayaran", { p_invoice: p.data.invoiceId, p_jumlah: p.data.jumlah, p_tanggal: p.data.tanggal, p_catatan: p.data.catatan, p_metode: p.data.metode }, "Pembayaran udah dicatat. Lampirkan bukti pembayaran setelah transaksi tersimpan.");
 }
 
 /* ------------------------------------------------------------ koreksi dan hapus (23 Nov 2026) */
@@ -304,11 +304,11 @@ export async function hapusPesanan(_: HasilForm, fd: FormData): Promise<HasilFor
 }
 
 export async function koreksiUangMasuk(_: HasilForm, fd: FormData): Promise<HasilForm> {
-  const p = z.object({ bayarId: z.uuid(), jumlah: Harga, tanggal: z.iso.date("Isi tanggal"), catatan: z.string().trim().max(300), alasan: Alasan })
+  const p = z.object({ bayarId: z.uuid(), metode: z.enum(["transfer", "tunai", ""]), jumlah: Harga, tanggal: z.iso.date("Isi tanggal"), catatan: z.string().trim().max(300), alasan: Alasan })
     .safeParse(Object.fromEntries(fd.entries()));
   if (!p.success) return { kolom: z.flattenError(p.error).fieldErrors };
   return panggil("terima_bayar.write", "koreksi_uang_masuk", {
-    p_payment: p.data.bayarId, p_jumlah: p.data.jumlah, p_tanggal: p.data.tanggal, p_catatan: p.data.catatan, p_alasan: p.data.alasan,
+    p_payment: p.data.bayarId, p_jumlah: p.data.jumlah, p_tanggal: p.data.tanggal, p_catatan: p.data.catatan, p_alasan: p.data.alasan, p_metode: p.data.metode || null,
   }, "Koreksi uang masuk udah kesimpan, buku kasnya ikut dibenerin.");
 }
 

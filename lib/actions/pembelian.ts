@@ -94,6 +94,7 @@ export async function batalkanBayar(_: HasilForm, fd: FormData): Promise<HasilFo
 
 const FormBayar = z.object({
   poId: z.uuid(),
+  metode: z.enum(["transfer", "tunai"], "Pilih metode pembayaran"),
   jumlah: AngkaId({ pesan: "Isi jumlah", min: 0.01, max: 100_000_000_000 }),
   tanggal: z.iso.date("Isi tanggal"),
   catatan: z.string().trim().max(300),
@@ -105,10 +106,10 @@ export async function catatBayar(_: HasilForm, fd: FormData): Promise<HasilForm>
   const p = FormBayar.safeParse(Object.fromEntries(fd.entries()));
   if (!p.success) return { kolom: z.flattenError(p.error).fieldErrors };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("catat_bayar", { p_po: p.data.poId, p_jumlah: p.data.jumlah, p_tanggal: p.data.tanggal, p_catatan: p.data.catatan });
+  const { data, error } = await supabase.rpc("catat_bayar", { p_po: p.data.poId, p_jumlah: p.data.jumlah, p_tanggal: p.data.tanggal, p_catatan: p.data.catatan, p_metode: p.data.metode });
   if (error) return { error: pesanDb(error) };
   refresh();
-  return { id: data as string, pesan: "Pembayaran udah dicatat. Lampirkan bukti transfer kalau ada." };
+  return { id: data as string, pesan: "Pembayaran udah dicatat. Lampirkan bukti pembayaran setelah transaksi tersimpan." };
 }
 
 /* ------------------------------------------------------------- dokumen */
