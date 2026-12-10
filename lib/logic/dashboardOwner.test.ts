@@ -5,13 +5,17 @@ const p = (laba: number, tanggal: string, pendapatan = laba * 2) => ({ pendapata
 
 describe("hitungMargin", () => {
   it("total semua proyek dan persen margin", () => {
-    expect(hitungMargin([p(100, "2026-11-01", 400), p(50, "2026-10-01", 100)])).toEqual({ pendapatan: 500, biaya: 350, laba: 150, marginPct: 30, jumlahProyek: 2, belumLaku: 0 });
+    expect(hitungMargin([p(100, "2026-11-01", 400), p(50, "2026-10-01", 100)])).toEqual({ pendapatan: 500, biaya: 350, laba: 150, marginPct: 30, jumlahProyek: 2, biayaBelumLengkap: false, belumLaku: 0 });
   });
   it("proyek yg belum ada penjualan nggak narik margin jadi minus", () => {
     const r = hitungMargin([p(100, "2026-11-01", 400), { pendapatan: 0, biaya: 900, laba: -900, tanggal: "2026-11-20" }]);
     expect(r.marginPct).toBe(25);
     expect(r.jumlahProyek).toBe(1);
     expect(r.belumLaku).toBe(1);
+  });
+  it("menandai margin sementara walau proyek lain sudah mencatat biaya", () => {
+    const r = hitungMargin([p(100, "2026-11-01", 100), p(50, "2026-11-02", 100)]);
+    expect(r).toMatchObject({ marginPct: 75, biayaBelumLengkap: true });
   });
   it("belum ada pendapatan = margin kosong", () => {
     expect(hitungMargin([]).marginPct).toBeNull();

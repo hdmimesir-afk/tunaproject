@@ -271,7 +271,8 @@ export function GudangKelola({ bagian, atas, titipan, sendiri, isi, ruangan, tag
   const [aksi, setAksi] = useState<Booking | null>(null);
   const aktif = titipan.filter((u) => u.status === "aktif");
   const total = isi.isi_sendiri_kg + isi.isi_titipan_kg;
-  const persen = isi.kapasitas_kg > 0 ? (total / isi.kapasitas_kg) * 100 : 0;
+  const kapasitasRuangan = ruangan.reduce((a, r) => a + Math.round(r.kapasitas_kg * 1000), 0) / 1000;
+  const persen = kapasitasRuangan > 0 ? (isiRuangan / kapasitasRuangan) * 100 : null;
   const aturanBerlaku = tarif.filter((a, i, semua) => semua.findIndex((x) => x.jenis === a.jenis) === i);
   const belumKonfirmasi = aturanBerlaku.some((a) => !a.dikonfirmasi);
   const namaMitra = new Map(mitra.map((m) => [m.id, m.label]));
@@ -281,7 +282,7 @@ export function GudangKelola({ bagian, atas, titipan, sendiri, isi, ruangan, tag
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
         <Stat value={kgTeks(isi.isi_titipan_kg)} label="Titipan di gudang" />
         {bagian === "titip" ? <Stat value={String(new Set(aktif.map((u) => u.pemilik_nama)).size)} label="Pemilik titipan" /> : <Stat value={kgTeks(isi.isi_sendiri_kg)} label="Stok sendiri di gudang" />}
-        <Stat value={`${persen.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`} label={`Terisi dari ${kgTeks(isi.kapasitas_kg)}`} tone={persen > 90 ? "warn" : undefined} />
+        <Stat value={persen === null ? "—" : `${persen.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`} label="Isi ruangan tercatat" tone={persen !== null && persen > 90 ? "warn" : undefined} />
         <Stat value={rp(tagihan.reduce((a, t) => a + Math.round(t.jumlah * 100), 0) / 100)} label="Total tagihan jasa tercatat" />
       </div>
 

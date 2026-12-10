@@ -85,17 +85,14 @@ function FormTerima({ pemasok, bolehPemasokBaru, hariIni, grade, bolehMutu, poto
   const kgAngka = bacaAngka(kg);
   const bisaKirim = cara === "total" || (r.jumlah > 0 && r.salah.size === 0 && (!r.adaGrade || r.semuaGrade));
   return (
-    <form action={action} className="space-y-3 px-2.5 pb-2.5">
+    <form action={action} className="space-y-2.5 px-1 pb-2.5 sm:px-2.5">
       <Pesan state={state?.error ? state : undefined} />
       <input type="hidden" name="cara" value={cara} />
-      <p className="text-[13px]" style={{ color: MUTED }}>
-        Ikan yang datang langsung dicatat di sini, nggak perlu nunggu PO.{bolehMutu ? " Grade-nya bisa sekalian diisi." : " Grade-nya nanti diisi QC."} PO terbit setelah pembeliannya disetujui. Proyeknya dipilih nanti pas mulai produksi.
-      </p>
       <PilihPemasok pemasok={pemasok} nilai={supplierId} onUbah={setSupplierId} bolehBaru={bolehPemasokBaru} error={state?.kolom?.supplierId?.[0]} />
       <div role="radiogroup" aria-label="Cara catat" className="grid grid-cols-2 gap-1 rounded-2xl bg-white p-1">
         {([["ekor", "Per ekor"], ["total", "Berat total"]] as const).map(([id, label]) => (
           <button key={id} type="button" role="radio" aria-checked={cara === id} onClick={() => setCara(id)}
-            className="h-10 rounded-xl text-[13.5px] font-medium" style={cara === id ? { background: INK, color: "#fff" } : { color: MUTED }}>{label}</button>
+            className="h-11 rounded-xl text-sm font-medium" style={cara === id ? { background: INK, color: "#fff" } : { color: MUTED }}>{label}</button>
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -133,8 +130,11 @@ function FormTerima({ pemasok, bolehPemasokBaru, hariIni, grade, bolehMutu, poto
           ? <IsianGrade kgLot={kgAngka} grade={grade} error={state?.kolom?.baris?.[0]} />
           : <p className="text-[12.5px]" style={{ color: MUTED }}>Isi berat timbangnya dulu.</p>
       )}
-      <Field label="Catatan" hint="Boleh kosong."><TextIn name="catatan" maxLength={300} /></Field>
-      <Btn type="submit" disabled={pending || !bisaKirim}>{pending ? "Menyimpan..." : "Catat penerimaan"}</Btn>
+      <details>
+        <summary className="cursor-pointer text-sm font-medium" style={{ color: MUTED }}>Tambah catatan (opsional)</summary>
+        <div className="mt-2"><TextIn name="catatan" aria-label="Catatan" maxLength={300} /></div>
+      </details>
+      <Btn type="submit" full disabled={pending || !bisaKirim}>{pending ? "Menyimpan..." : "Catat penerimaan"}</Btn>
       
     </form>
   );

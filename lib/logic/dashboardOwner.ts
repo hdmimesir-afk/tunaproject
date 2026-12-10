@@ -12,7 +12,7 @@ export function hitungMargin(proyek: ProyekLaba[]) {
   const p = laku.reduce((a, x) => a + sen(x.pendapatan), 0);
   const b = laku.reduce((a, x) => a + sen(x.biaya), 0);
   const l = laku.reduce((a, x) => a + sen(x.laba), 0);
-  return { pendapatan: rp(p), biaya: rp(b), laba: rp(l), marginPct: p > 0 ? Math.round((l / p) * 1000) / 10 : null, jumlahProyek: laku.length, belumLaku: proyek.length - laku.length };
+  return { pendapatan: rp(p), biaya: rp(b), laba: rp(l), marginPct: p > 0 ? Math.round((l / p) * 1000) / 10 : null, jumlahProyek: laku.length, biayaBelumLengkap: laku.some((x) => sen(x.biaya) <= 0), belumLaku: proyek.length - laku.length };
 }
 
 /** Geser tanggal 'YYYY-MM-DD' sekian hari (UTC, biar nggak kena zona waktu). */

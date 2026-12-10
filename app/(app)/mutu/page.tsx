@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "KATALIS ERP | Tally" };
 export default function MutuPage(props: PageProps<"/mutu">) {
   return (
     <div className="mx-auto max-w-[1180px] space-y-4">
-      <Judul kicker="Ikan datang ditimbang, digrading, terus diajukan pembeliannya" judul="Tally" />
+      <Judul judul="Tally" ringkas />
       {supabaseConfigured ? (
         <Suspense fallback={<div className="h-64 rounded-[26px] bg-white/50" />}>
           <MutuData searchParams={props.searchParams} />

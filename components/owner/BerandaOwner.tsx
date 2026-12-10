@@ -11,7 +11,7 @@ import type { Tindakan as ItemTindakan } from "@/lib/data/tindakan";
 import { rp } from "@/lib/format";
 import { kgOwner } from "@/lib/logic/laporanOwner";
 import type { BarisLabaSiklus, Dashboard } from "@/lib/types/keuangan";
-import type { Ruangan } from "@/lib/types/stok";
+import type { IsiGudang, Ruangan } from "@/lib/types/stok";
 import { GrafikHarian } from "./GrafikHarian";
 
 /* Beranda owner (23 Nov 2026): dibikin kayak aplikasi laporan buat pemilik, bukan layar kerja ERP.
@@ -21,7 +21,7 @@ import { GrafikHarian } from "./GrafikHarian";
 type Izin = { persetujuan: boolean; keuangan: boolean; penjualan: boolean; pembelian: boolean; produksi: boolean; stok: boolean; mutu: boolean; laporan: boolean };
 type Props = {
   d: Dashboard; izin: Izin; nama: string; salam: string; tanggal: string; tindakan: ItemTindakan[];
-  owner: DataOwner; tren: TrenOwner; ruangan: Ruangan[]; siklus: BarisLabaSiklus | null;
+  owner: DataOwner; tren: TrenOwner; ruangan: Ruangan[]; isiGudang?: IsiGudang; siklus: BarisLabaSiklus | null;
   laporan?: { data: DataLaporan; judulTanggal: string; teks: string };
 };
 
@@ -56,7 +56,7 @@ function Kartu({ label, nilai, ket, href, tone, aksi, besar = false }: {
       {ket && <p className="mt-0.5 text-[12px] leading-snug" style={{ color: tone === "warn" ? MERAH : MUTED }}>{ket}</p>}
     </>
   );
-  const kelas = "block min-w-0 rounded-[22px] bg-white p-4";
+  const kelas = "block min-w-0 rounded-2xl bg-white p-3 md:p-4";
   return (
     <div className="flex min-w-0 flex-col">
       {href ? <Link href={href} className={`${kelas} flex-1 transition active:scale-[0.98]`} style={GAYA}>{isi}</Link> : <div className={`${kelas} flex-1`} style={GAYA}>{isi}</div>}
@@ -80,7 +80,7 @@ function KartuBagian({ href, icon, label, nilai, ket }: { href: string; icon: Ic
   );
 }
 
-export function BerandaOwner({ d, izin, nama, salam, tanggal, tindakan, owner, tren, ruangan, siklus, laporan }: Props) {
+export function BerandaOwner({ d, izin, nama, salam, tanggal, tindakan, owner, tren, ruangan, isiGudang, siklus, laporan }: Props) {
   const { saldo, margin, bep, absensi } = owner;
   const ikan30 = jumlah(tren.ikanMasuk);
   const loin30 = jumlah(tren.loin);
@@ -95,12 +95,7 @@ export function BerandaOwner({ d, izin, nama, salam, tanggal, tindakan, owner, t
   const penunjangPerhatian = (d.barang_menipis ?? 0) + (d.barang_habis ?? 0);
 
   return (
-    <div className="space-y-6" data-testid="beranda-owner">
-      <div className="px-1">
-        <p className="text-[13px]" style={{ color: MUTED }}>{tanggal}</p>
-        <p className="mt-0.5 text-[22px] font-semibold tracking-tight md:text-[24px]" style={{ color: INK }}>{salam}{nama ? `, ${nama}` : ""}</p>
-      </div>
-
+    <div className="space-y-3 md:space-y-5" data-testid="beranda-owner">
       {tindakan.length > 0
         ? <Tindakan daftar={tindakan} judul="Perlu persetujuan Anda" />
         : (
@@ -110,25 +105,29 @@ export function BerandaOwner({ d, izin, nama, salam, tanggal, tindakan, owner, t
           </div>
         )}
 
+      {izin.stok && <KapasitasOwner ruangan={ruangan} isiGudang={isiGudang} />}
+
+      <p className="hidden text-sm md:block" style={{ color: MUTED }}>{salam}{nama ? `, ${nama}` : ""} · {tanggal}</p>
+
       {/* ------------------------------------------------ keuangan */}
       {(saldo || margin || izin.keuangan || izin.penjualan) && (
         <section>
           <Judul teks="Keuangan" />
           <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
             {saldo && (
-              <Kartu label="Saldo perusahaan" nilai={rp(saldo.saldo)} ket="Uang yg ada sekarang" besar tone={saldo.saldo < 0 ? "warn" : undefined} href="/keuangan"
+              <Kartu label="Saldo kas sekarang" nilai={rp(saldo.saldo)} ket="Uang yg ada sekarang" besar tone={saldo.saldo < 0 ? "warn" : undefined} href="/keuangan"
                 aksi={<AturAngka kunci="saldo_awal_kas_rp" nilai={saldo.saldoAwal} judul="Saldo awal kas" label="Atur saldo awal" />} />
             )}
             {margin && (
-              <Kartu label="Untung (margin)" nilai={margin.marginPct !== null ? persen(margin.marginPct) : "-"} besar href="/laporan"
-                tone={margin.laba < 0 ? "warn" : margin.marginPct !== null ? "ok" : undefined}
-                ket={margin.pendapatan > 0 ? `${margin.laba < 0 ? "Rugi" : "Untung"} ${rp(Math.abs(margin.laba))}` : "Muncul abis ada yg kejual"} />
+              <Kartu label={margin.biayaBelumLengkap ? "Margin sementara" : "Margin dari biaya tercatat"} nilai={margin.marginPct !== null ? persen(margin.marginPct) : "-"} besar href="/laporan"
+                tone={margin.biayaBelumLengkap || margin.laba < 0 ? "warn" : margin.marginPct !== null ? "ok" : undefined}
+                ket={margin.biayaBelumLengkap ? "Ada proyek terjual dengan biaya belum tercatat" : margin.pendapatan > 0 ? `${margin.laba < 0 ? "Rugi" : "Untung"} ${rp(Math.abs(margin.laba))}` : "Muncul abis ada yg kejual"} />
             )}
-            {izin.penjualan && (
+            {izin.penjualan && d.piutang !== 0 && (
               <Kartu label="Piutang" nilai={rp(d.piutang)} href="/penjualan" tone={d.invoice_terlambat > 0 ? "warn" : undefined}
                 ket={d.invoice_terlambat > 0 ? `${d.invoice_terlambat} tagihan telat bayar` : "Belum dibayar pembeli, nggak ada yg telat"} />
             )}
-            {izin.pembelian && <Kartu label="Utang ke nelayan" nilai={rp(d.hutang_pemasok)} href="/pembelian" ket="Pembelian yg belum lunas" />}
+            {izin.pembelian && d.hutang_pemasok !== 0 && <Kartu label="Utang ke nelayan" nilai={rp(d.hutang_pemasok)} href="/pembelian" ket="Pembelian yg belum lunas" />}
           </div>
           {bep && (
             <div className="mt-2.5 rounded-[22px] bg-white p-4" style={GAYA} data-testid="bep-owner">
@@ -173,14 +172,13 @@ export function BerandaOwner({ d, izin, nama, salam, tanggal, tindakan, owner, t
           {izin.produksi && <KartuBagian href="/produksi" icon="factory" label="Produksi" nilai={kgT(loin30)} ket={ikan30 > 0 || loin30 > 0 ? "Loin dihasilkan" : "Belum ada produksi"} />}
           {izin.stok && <KartuBagian href="/stok" icon="box" label="Stok" nilai={kgT(d.stok_sendiri_kg)} ket={`Siap jual · titipan ${kgT(d.stok_titipan_kg)}`} />}
           {izin.penjualan && <KartuBagian href="/penjualan" icon="truck" label="Penjualan" nilai={rp(d.piutang)} ket={`Piutang · ${d.pesanan_belum_dikirim} pesanan belum dikirim`} />}
-          {izin.keuangan && <KartuBagian href="/keuangan" icon="cash" label="Keuangan" nilai={rp(masuk30 - keluar30)} ket={`Masuk ${rp(masuk30)} · keluar ${rp(keluar30)}`} />}
+          {izin.keuangan && <KartuBagian href="/keuangan" icon="cash" label="Selisih kas 30 hari" nilai={rp(masuk30 - keluar30)} ket={`Masuk ${rp(masuk30)} · keluar ${rp(keluar30)}`} />}
           {absensi && <KartuBagian href="/absensi" icon="clock" label="Absensi" nilai={`${absensi.hadir} hadir`} ket={absensi.terlambat > 0 ? `${absensi.terlambat} terlambat hari ini` : "Hari ini"} />}
         </div>
       </section>
 
       {/* ------------------------------------------------ gudang, absen, cctv */}
-      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
-        {izin.stok && <KapasitasOwner ruangan={ruangan} />}
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         <AbsensiOwner absensi={absensi} />
         <CctvOwner cctv={owner.cctv} bolehAtur />
       </div>
@@ -194,7 +192,7 @@ export function BerandaOwner({ d, izin, nama, salam, tanggal, tindakan, owner, t
                 <Kartu label="Penjualan" nilai={rp(siklus.pendapatan_total)} href={`/laporan?c=${siklus.cycle_id}`} />
                 <Kartu label="Biaya" nilai={rp(siklus.biaya_total)} href={`/laporan?c=${siklus.cycle_id}`} />
                 <Kartu label="Laba kotor" nilai={rp(siklus.laba_kotor)} tone={siklus.laba_kotor < 0 ? "warn" : "ok"} href={`/laporan?c=${siklus.cycle_id}`}
-                  ket={siklus.margin_pct !== null ? `Margin ${persen(Number(siklus.margin_pct))}` : undefined} />
+                  ket={siklus.pendapatan_total > 0 && siklus.biaya_total <= 0 ? "Sementara · biaya belum tercatat" : siklus.margin_pct !== null ? `Margin ${persen(Number(siklus.margin_pct))}` : undefined} />
                 <Kartu label="Hasil olahan" href={`/laporan?c=${siklus.cycle_id}`}
                   nilai={(siklus.kg_diolah ?? siklus.kg_ikan) > 0 ? persen((siklus.loin_kg / (siklus.kg_diolah ?? siklus.kg_ikan)) * 100) : "-"} ket={`Loin ${kgT(siklus.loin_kg)}`} />
               </div>

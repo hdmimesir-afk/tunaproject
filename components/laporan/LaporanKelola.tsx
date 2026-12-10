@@ -93,7 +93,7 @@ function LabaRugiTab({ data, tren, siklusId }: { data: DataLabaRugi | null; tren
           <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
             <Stat value={rp(r.totalPendapatan)} label="Pendapatan" />
             <Stat value={rp(r.totalBiaya)} label="Total biaya langsung" />
-            <Stat value={rp(r.labaKotor)} label={`Laba kotor proyek · margin ${persen(r.marginPct)}`} tone={r.labaKotor < 0 ? "warn" : "ok"} />
+            <Stat value={rp(r.labaKotor)} label={r.cukupData ? `Laba kotor proyek · margin ${persen(r.marginPct)}` : `Laba dan margin sementara · ${persen(r.marginPct)}`} tone={!r.cukupData || r.labaKotor < 0 ? "warn" : "ok"} />
             <Stat value={persen(r.hasilPct)} label={r.rencanaHasilPct !== null ? `Hasil olahan (loin) · rencana ${r.rencanaHasilPct}% · ${r.diAtasRencana ? "di atas rencana" : "di bawah rencana"}` : "Hasil olahan (loin)"} />
           </div>
 

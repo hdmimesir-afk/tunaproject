@@ -35,9 +35,9 @@ describe("dashboard: perlu tindakan", () => {
     expect(html).toContain("2 hal");
   });
 
-  it("lebih dari 6 item: sisanya dilipat di 'Lihat N lainnya'", () => {
+  it("lebih dari 4 item: sisanya dilipat di 'Lihat N lainnya'", () => {
     const html = tampil(Array.from({ length: 9 }, (_, i) => item(i + 1)));
-    expect(html).toContain("Lihat 3 lainnya");
+    expect(html).toContain("Lihat 5 lainnya");
     expect(html).toContain('href="/persetujuan?x=9"'); // item yang dilipat tetap ada di halaman
   });
 });
@@ -54,8 +54,8 @@ describe("dashboard: laporan harian", () => {
   const html = renderToStaticMarkup(<DashboardOwner d={d} izin={izin} nama="Hilmy" salam="Selamat pagi" tanggal="x" buku={[]} siklus={null} tindakan={[]}
     laporan={{ data: lap, judulTanggal: "Sabtu, 21 November 2026", teks: "teks" }} />);
 
-  it("muncul di atas, judulnya ikut periode, dan tiap kotak nyambung ke menunya", () => {
-    expect(html.indexOf("Laporan kemarin")).toBeLessThan(html.indexOf("Perlu tindakan Anda"));
+  it("muncul setelah tindakan, judulnya ikut periode, dan tiap kotak nyambung ke menunya", () => {
+    expect(html.indexOf("Laporan kemarin")).toBeGreaterThan(html.indexOf("Perlu tindakan Anda"));
     expect(html).toContain("Sabtu, 21 November 2026");
     for (const h of ["/mutu", "/produksi/jual", "/produksi", "/keuangan"]) expect(html).toContain(`href="${h}"`);
     expect(html).toContain("60,0%");
@@ -71,7 +71,7 @@ describe("dashboard: laporan harian", () => {
 
 const owner: DataOwner = {
   saldo: { saldo: 125_000_000, saldoAwal: 100_000_000, masuk: 40_000_000, keluar: 15_000_000, terakhir: "2026-11-22" },
-  margin: { pendapatan: 200_000_000, biaya: 150_000_000, laba: 50_000_000, marginPct: 25, jumlahProyek: 3, belumLaku: 0 },
+  margin: { pendapatan: 200_000_000, biaya: 150_000_000, laba: 50_000_000, marginPct: 25, jumlahProyek: 3, biayaBelumLengkap: false, belumLaku: 0 },
   bep: { modal: 500_000_000, laba: 50_000_000, pct: 10, sisa: 450_000_000, lunas: false, perBulan: 15_000_000, bulanLagi: 30 },
   absensi: { tanggal: "2026-11-23", hadir: 2, terlambat: 1, udahPulang: 0, orang: [{ nama: "Andi", masuk: "2026-11-23T01:10:00Z", pulang: null, terlambat: 10 }] },
   cctv: [{ id: "c1", nama: "Gudang", url: "https://cctv.contoh.test/gudang", urutan: 0, aktif: true }],
@@ -82,16 +82,17 @@ const owner: DataOwner = {
 describe("dashboard: mode owner", () => {
   const html = renderToStaticMarkup(<DashboardOwner d={d} izin={izin} nama="Abay" salam="Selamat pagi" tanggal="Senin, 23 November 2026" buku={[]} siklus={null}
     tindakan={[item(1)]} ruangan={[{ id: "r1", kode: "CS1", nama: "Cold Storage 1", jenis: "cs", kapasitas_kg: 10000, urutan: 1, dikonfirmasi: true, catatan: "", aktif: true, isi_sendiri_kg: 3000, isi_titipan_kg: 1000, isi_kg: 4000, jumlah_unit: 3 }]}
-    modeOwner owner={owner} />);
+    isiGudang={{ kapasitas_kg: 10000, isi_sendiri_kg: 3000, isi_titipan_kg: 34000 }} modeOwner owner={owner} />);
 
   it("nampilin saldo, margin, balik modal, kapasitas, absensi, CCTV, lampiran", () => {
     expect(html).toContain("Saldo perusahaan");
     expect(html).toContain("Rp125.000.000");
-    expect(html).toContain("Margin profit");
+    expect(html).toContain("Margin dari biaya tercatat");
     expect(html).toContain("Balik modal (BEP)");
     expect(html).toContain("Kira kira 30 bulan lagi");
     expect(html).toContain("Lihat rincian lainnya");
-    expect(html).toContain("Sisa kapasitas gudang dingin");
+    expect(html).toContain("Gudang dingin");
+    expect(html).toContain("33.000 kg stok belum ditempatkan.");
     expect(html).toContain("6.000,000 kg");
     expect(html).toContain("Absensi hari ini");
     expect(html).toContain("https://cctv.contoh.test/gudang");

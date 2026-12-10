@@ -10,7 +10,7 @@ import { BagikanLaporan } from "./BagikanLaporan";
 
 function Kotak({ href, icon, label, nilai, rincian, tone }: { href: string; icon: IconName; label: string; nilai: string; rincian?: React.ReactNode; tone?: "warn" | "ok" }) {
   return (
-    <Link href={href} className="group flex min-w-0 flex-col rounded-[20px] bg-white p-3.5 transition active:scale-[0.98] hover:shadow-sm" style={{ boxShadow: "0 1px 2px rgba(20,24,40,.06)" }} aria-label={`${label}: ${nilai}`}>
+    <Link href={href} className="group flex min-w-0 flex-col rounded-xl bg-white p-2.5 md:p-3.5 transition active:scale-[0.98] hover:shadow-sm" style={{ boxShadow: "0 1px 2px rgba(20,24,40,.06)" }} aria-label={`${label}: ${nilai}`}>
       <span className="flex items-center justify-between gap-2 text-[12px] font-medium" style={{ color: MUTED }}>
         {label}<Icon n={icon} s={15} c="#9AA2AB" />
       </span>
@@ -38,7 +38,7 @@ export function LaporanHarian({ lap, judulTanggal, teks }: { lap: Data; judulTan
   if (kotak.length === 0) return null;
 
   return (
-    <section className="rounded-[26px] p-4 md:p-5" style={{ background: "rgba(248,249,252,.82)", border: "1px solid rgba(255,255,255,.95)", boxShadow: "0 6px 24px rgba(40,50,80,.05)" }} aria-labelledby="judul-laporan-harian">
+    <section className="rounded-xl p-3 md:p-4" style={{ background: "rgba(248,249,252,.82)", border: "1px solid rgba(255,255,255,.95)", boxShadow: "0 6px 24px rgba(40,50,80,.05)" }} aria-labelledby="judul-laporan-harian">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h2 id="judul-laporan-harian" className="text-[14.5px] font-medium" style={{ color: INK }}>Laporan {LABEL_PERIODE[lap.periode].toLowerCase()}</h2>
@@ -57,7 +57,7 @@ export function LaporanHarian({ lap, judulTanggal, teks }: { lap: Data; judulTan
         </div>
       </div>
       {/* Di HP (2 kolom), kotak terakhir yang sendirian dibikin selebar layar biar nggak bolong. */}
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-1.5 md:grid-cols-3 xl:grid-cols-5">
         {kotak.map((k, i) => (
           <div key={i} className={`grid min-w-0 ${i === kotak.length - 1 && kotak.length % 2 === 1 ? "col-span-2 md:col-span-1" : ""}`}>{k}</div>
         ))}

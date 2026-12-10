@@ -1,10 +1,11 @@
+import { TabKeuangan } from "@/components/keuangan/TabKeuangan";
 import type { LaporanKeuanganOwner } from "@/lib/data/laporanOwner";
 import { rp, tanggal } from "@/lib/format";
 import { LABEL_PERIODE } from "@/lib/logic/laporanOwner";
 import type { BukuBulanan } from "@/lib/types/keuangan";
 import { INK, MUTED } from "@/components/ui/tokens";
 import { GrafikHarian } from "./GrafikHarian";
-import { AMBER, Angka, BarisBatang, BarisTautan, BIRU, DeretAngka, HIJAU, Kosong, Kotak, Lencana, persen, TabPeriode, TautanLengkap } from "./Laporan";
+import { AMBER, Angka, BarisBatang, BarisTautan, BIRU, DeretAngka, HIJAU, Kosong, Kotak, Lencana, persen, TabPeriode } from "./Laporan";
 
 /* Laporan keuangan buat owner (23 Nov 2026): uang masuk, keluar, selisihnya, saldo sekarang, uang keluar ke mana aja,
    biaya yg nunggu persetujuan, sama ringkasan per bulan. */
@@ -17,14 +18,15 @@ export function KeuanganOwner({ lap, buku }: { lap: LaporanKeuanganOwner; buku: 
   const urut = [...buku].sort((a, b) => b.bulan.localeCompare(a.bulan));
   const saldo = lap.saldo;
   return (
-    <div className="space-y-5" data-testid="keuangan-owner">
+    <div className="space-y-4" data-testid="keuangan-owner">
+      <TabKeuangan />
       <TabPeriode path="/keuangan" periode={lap.periode} dari={lap.dari} sampai={lap.sampai} />
 
       <DeretAngka>
         <Angka label="Uang masuk" nilai={rp(lap.masuk)} ket="Dari buku kas" />
         <Angka label="Uang keluar" nilai={rp(lap.keluar)} ket="Bayar nelayan, biaya, dll" />
-        <Angka label="Selisih" nilai={rp(selisih)} tone={selisih < 0 ? "warn" : selisih > 0 ? "ok" : undefined} ket={selisih < 0 ? "Keluar lebih banyak dari masuk" : "Masuk dikurangi keluar"} />
-        <Angka label="Saldo kas" nilai={saldo !== null ? rp(saldo) : "-"} tone={saldo !== null && saldo < 0 ? "warn" : undefined} ket="Uang yg ada sekarang" />
+        <Angka label="Selisih kas periode ini" nilai={rp(selisih)} tone={selisih < 0 ? "warn" : selisih > 0 ? "ok" : undefined} ket={selisih < 0 ? "Keluar lebih banyak dari masuk" : "Masuk dikurangi keluar"} />
+        <Angka label="Saldo kas sekarang" nilai={saldo !== null ? rp(saldo) : "-"} tone={saldo !== null && saldo < 0 ? "warn" : undefined} ket="Uang yg ada sekarang" />
       </DeretAngka>
 
       {lap.biayaNunggu.length > 0 && (
@@ -83,7 +85,6 @@ export function KeuanganOwner({ lap, buku }: { lap: LaporanKeuanganOwner; buku: 
           )}
       </Kotak>
 
-      <TautanLengkap path="/keuangan" />
     </div>
   );
 }

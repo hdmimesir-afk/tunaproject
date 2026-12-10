@@ -27,7 +27,7 @@ type Props = {
 
 const kgT = (n: number) => `${tampilKg(Math.round(n * 1000))} kg`;
 const persen = (n: number) => `${n.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
-const KARTU = "rounded-[26px] p-4 md:p-5";
+const KARTU = "rounded-2xl p-3 md:p-4";
 const GAYA_KARTU = { background: "rgba(248,249,252,.82)", border: "1px solid rgba(255,255,255,.95)", boxShadow: "0 6px 24px rgba(40,50,80,.05)" } as const;
 
 export function Bagian({ judul, kanan, children, className = "" }: { judul: string; kanan?: React.ReactNode; children: React.ReactNode; className?: string }) {
@@ -48,7 +48,7 @@ const Selengkapnya = ({ href, label = "Selengkapnya" }: { href: string; label?: 
 
 /* ------------------------------------------------------- perlu tindakan */
 const IKON_TINDAKAN: Record<ItemTindakan["icon"], IconName> = { check: "check", cash: "cash", box: "box", factory: "factory", flask: "flask", truck: "truck", calendar: "calendar", list: "list" };
-const TAMPIL_AWAL = 6;
+const TAMPIL_AWAL = 4;
 
 function BarisTindakan({ t }: { t: ItemTindakan }) {
   return (
@@ -71,7 +71,7 @@ export function Tindakan({ daftar, judul = "Perlu tindakan Anda" }: { daftar: It
   const awal = daftar.slice(0, TAMPIL_AWAL);
   const sisa = daftar.slice(TAMPIL_AWAL);
   return (
-    <Bagian judul={judul} kanan={daftar.length > 0 ? (
+    <Bagian judul={judul} className="!bg-transparent !p-0 !shadow-none !border-0" kanan={daftar.length > 0 ? (
       <span className="flex gap-1.5">
         {mendesak > 0 && <span className="rounded-full bg-[#FBE5E3] px-2.5 py-1 text-[11.5px] font-semibold text-[#A8322B]">{mendesak} mendesak</span>}
         <span className="rounded-full bg-[#FBF0D5] px-2.5 py-1 text-[11.5px] font-semibold text-[#8A5A00]">{daftar.length} hal</span>
@@ -171,8 +171,9 @@ export function DashboardOwner({ d, izin, nama, salam, tanggal, buku, siklus, ti
   const penunjangPerhatian = (d.barang_menipis ?? 0) + (d.barang_habis ?? 0);
 
   return (
-    <div className="space-y-4">
-      <div>
+    <div className="space-y-3 md:space-y-4">
+      <Tindakan daftar={tindakan} judul={modeOwner ? "Perlu persetujuan Anda" : undefined} />
+      <div className="hidden md:block">
         <p className="text-[13px]" style={{ color: MUTED }}>{tanggal}</p>
         <p className="mt-0.5 text-[19px] font-medium tracking-tight md:text-[21px]" style={{ color: INK }}>{salam}{nama ? `, ${nama}` : ""}</p>
       </div>
@@ -180,14 +181,12 @@ export function DashboardOwner({ d, izin, nama, salam, tanggal, buku, siklus, ti
       {/* Owner: yg penting dulu (persetujuan, uang), baru hari ini, rincian lainnya dilipat biar simpel. */}
       {!modeOwner && laporan && <LaporanHarian lap={laporan.data} judulTanggal={laporan.judulTanggal} teks={laporan.teks} />}
 
-      <Tindakan daftar={tindakan} judul={modeOwner ? "Perlu persetujuan Anda" : undefined} />
-
       {modeOwner && owner && (
         <>
           <UangOwner saldo={owner.saldo} margin={owner.margin} bep={owner.bep} bolehAtur />
           {laporan && <LaporanHarian lap={laporan.data} judulTanggal={laporan.judulTanggal} teks={laporan.teks} />}
           <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
-            {izin.stok && <KapasitasOwner ruangan={ruangan} />}
+            {izin.stok && <KapasitasOwner ruangan={ruangan} isiGudang={isiGudang} />}
             <AbsensiOwner absensi={owner.absensi} />
             <CctvOwner cctv={owner.cctv} bolehAtur />
           </div>
@@ -199,7 +198,7 @@ export function DashboardOwner({ d, izin, nama, salam, tanggal, buku, siklus, ti
         <div className="min-w-0 space-y-4 lg:col-span-2">
           {(izin.keuangan || izin.penjualan || izin.pembelian || izin.stok) && (
             <div className="grid grid-cols-2 gap-2.5">
-              {izin.keuangan && <Angka href={ke("/keuangan")} icon="cash" label="Kas bulan ini" nilai={rp(selisih)} tone={selisih < 0 ? "warn" : selisih > 0 ? "ok" : undefined}
+              {izin.keuangan && <Angka href={ke("/keuangan")} icon="cash" label="Selisih kas bulan ini" nilai={rp(selisih)} tone={selisih < 0 ? "warn" : selisih > 0 ? "ok" : undefined}
                 catatan={`Masuk ${rp(d.kas_masuk_bulan_ini)} · keluar ${rp(d.kas_keluar_bulan_ini)}`} />}
               {izin.penjualan && <Angka href={ke("/penjualan")} icon="truck" label="Piutang" nilai={rp(d.piutang)} tone={d.invoice_terlambat > 0 ? "warn" : undefined}
                 catatan={d.invoice_terlambat > 0 ? `${d.invoice_terlambat} invoice terlambat (${rp(d.piutang_terlambat)})` : "Nggak ada yang telat"} />}
@@ -208,7 +207,7 @@ export function DashboardOwner({ d, izin, nama, salam, tanggal, buku, siklus, ti
             </div>
           )}
 
-          {izin.stok && ruangan.length > 0 && !modeOwner && (
+          {izin.stok && (ruangan.length > 0 || belumDitempatkan > 0) && !modeOwner && (
             <Bagian judul="Gudang dingin per ruangan" kanan={lagi("/gudang", "Gudang")}>
               <RuanganPanel ruangan={ruangan} belumDitempatkanKg={belumDitempatkan} ringkas />
             </Bagian>
@@ -227,7 +226,7 @@ export function DashboardOwner({ d, izin, nama, salam, tanggal, buku, siklus, ti
                   <Angka href={`/laporan?c=${siklus.cycle_id}`} icon="chart" label="Pendapatan" nilai={rp(siklus.pendapatan_total)} />
                   <Angka href={`/laporan?c=${siklus.cycle_id}`} icon="chart" label="Biaya" nilai={rp(siklus.biaya_total)} />
                   <Angka href={`/laporan?c=${siklus.cycle_id}`} icon="chart" label="Laba kotor" nilai={rp(siklus.laba_kotor)} tone={siklus.laba_kotor < 0 ? "warn" : siklus.pendapatan_total > 0 ? "ok" : undefined}
-                    catatan={siklus.margin_pct !== null ? `Margin ${persen(Number(siklus.margin_pct))}` : undefined} />
+                    catatan={siklus.pendapatan_total > 0 && siklus.biaya_total <= 0 ? "Sementara · biaya belum tercatat" : siklus.margin_pct !== null ? `Margin ${persen(Number(siklus.margin_pct))}` : undefined} />
                   <Angka href={`/laporan?c=${siklus.cycle_id}`} icon="factory" label="Hasil olahan" nilai={(siklus.kg_diolah ?? siklus.kg_ikan) > 0 ? persen((siklus.loin_kg / (siklus.kg_diolah ?? siklus.kg_ikan)) * 100) : "-"}
                     catatan={siklus.kg_diolah !== undefined ? `Loin ${kgT(siklus.loin_kg)} dari ${kgT(siklus.kg_diolah)} yang udah diolah` : `Loin ${kgT(siklus.loin_kg)} dari ${kgT(siklus.kg_ikan)}`} />
                 </div>

@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Dokumen, Opsi } from "@/lib/types/pembelian";
 import type { BarisKas, Biaya, BiayaTetap, Dashboard, KategoriBiaya } from "@/lib/types/keuangan";
+import { hitungSaldo } from "@/lib/logic/dashboardOwner";
 import { liniInvoice, type LiniBiaya } from "@/lib/logic/lini";
 
 function gagal(apa: string): never {
@@ -69,6 +70,16 @@ export async function rujukanBiaya(): Promise<{ po: Opsi[]; produksi: Opsi[] }> 
     po: (po.data ?? []).map((p) => ({ id: p.id as string, label: `${p.kode} · ${p.supplier_nama}` })),
     produksi: (pr.data ?? []).map((p) => ({ id: p.id as string, label: `${p.kode} · ${p.tanggal}` })),
   };
+}
+
+export async function saldoKas(): Promise<number | null> {
+  const sb = await createClient();
+  const [saldo, awal] = await Promise.all([
+    sb.from("v_saldo_kas").select("saldo_buku").maybeSingle(),
+    sb.from("settings").select("nilai").eq("kunci", "saldo_awal_kas_rp").maybeSingle(),
+  ]);
+  if (saldo.error || !saldo.data || awal.error) return null;
+  return hitungSaldo(Number(awal.data?.nilai ?? 0), Number(saldo.data.saldo_buku ?? 0));
 }
 
 export async function bukuKas(): Promise<BarisKas[]> {

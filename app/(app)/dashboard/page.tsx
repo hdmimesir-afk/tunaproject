@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "KATALIS ERP | Dashboard" };
 export default function DashboardPage(props: PageProps<"/dashboard">) {
   return (
     <div className="mx-auto max-w-[1180px] space-y-4">
-      <Judul kicker="Ringkasannya dulu, rinciannya tinggal diketuk" judul="Dashboard" />
+      <Judul judul="Dashboard" ringkas />
       {supabaseConfigured ? (
         <Suspense fallback={<div className="h-64 rounded-[26px] bg-white/50" />}>
           <DashboardData searchParams={props.searchParams} />
@@ -83,7 +83,7 @@ async function DashboardData({ searchParams }: { searchParams: PageProps<"/dashb
   // Owner dapet beranda laporan sendiri (bukan layar kerja ERP).
   if (modeOwner && owner && trenHarian) {
     return <BerandaOwner d={d} izin={izin} nama={namaDepan} salam={salam} tanggal={tanggal} tindakan={tindakan} owner={owner} tren={trenHarian}
-      ruangan={ruangan} siklus={siklus} laporan={{ data: lap, judulTanggal, teks }} />;
+      ruangan={ruangan} isiGudang={isi} siklus={siklus} laporan={{ data: lap, judulTanggal, teks }} />;
   }
   return <DashboardOwner d={d} izin={izin} nama={namaDepan} salam={salam} tanggal={tanggal} buku={[...buku].reverse()} siklus={siklus} tindakan={tindakan} ruangan={ruangan} isiGudang={isi}
     laporan={{ data: lap, judulTanggal, teks }} modeOwner={modeOwner} owner={owner} />;

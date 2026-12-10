@@ -127,6 +127,8 @@ export function BiayaTetap({ daftar, biaya, bolehTulis, hariIni }: { daftar: Pos
   const jatuh = daftar.filter((p) => jatuhTempo(p, bulanKe));
   const belum = jatuh.filter((p) => !sudah.has(p.id));
   const total = totalPos(daftar);
+  const kelompokBerisi = new Set(daftar.map((p) => p.kelompok));
+  const kelompokKosong = KELOMPOK_BIAYA.filter((k) => !kelompokBerisi.has(k.id));
   const status = (p: Pos) => !p.aktif ? "nonaktif"
     : !jatuhTempo(p, bulanKe) ? `dicatat ${NAMA_BULAN[(p.bulan_bayar ?? 1) - 1]}`
     : sudah.has(p.id) ? `udah dicatat ${NAMA_BULAN[bulanKe - 1]}` : "belum dicatat";
@@ -168,41 +170,39 @@ export function BiayaTetap({ daftar, biaya, bolehTulis, hariIni }: { daftar: Pos
           </div>
         </div>
 
-        {KELOMPOK_BIAYA.map((k) => {
+        {KELOMPOK_BIAYA.filter((k) => kelompokBerisi.has(k.id)).map((k) => {
           const pos = daftar.filter((p) => p.kelompok === k.id);
           const sub = totalPos(pos);
           return (
             <section key={k.id} data-testid={`kelompok-${k.id}`}>
               <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">
                 <h4 className="text-[13.5px] font-semibold" style={{ color: INK }}>{k.label}</h4>
-                {pos.length > 0
-                  ? <span className="text-[12px] tabular-nums" style={{ color: MUTED }}>{rp(sub.perTahun)} setahun</span>
-                  : bolehTulis && <button type="button" onClick={() => setForm({ pos: null, kelompok: k.id })} className="text-[12px] font-medium underline" style={{ color: MUTED }}>Tambah</button>}
+                <span className="text-sm tabular-nums" style={{ color: MUTED }}>{rp(sub.perTahun)} setahun</span>
               </div>
-              {pos.length === 0 ? (
-                <p className="rounded-2xl bg-white/60 px-3.5 py-2.5 text-[12.5px]" style={{ color: MUTED }}>Belum ada pos. Contohnya {k.contoh}.</p>
-              ) : (
-                <ul className="grid grid-cols-1 gap-1.5 md:grid-cols-2">
-                  {pos.map((p) => (
-                    <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3.5 py-2.5" style={{ opacity: p.aktif ? 1 : 0.6 }}>
-                      <span className="min-w-0">
-                        <span className="block break-words text-[14px] font-semibold leading-snug" style={{ color: INK }}>{p.nama}</span>
-                        <span className="block text-[12px]" style={{ color: MUTED }}>{caraTeks(p)}{p.catatan ? ` · ${p.catatan}` : ""}</span>
+              <ul className="grid grid-cols-1 gap-1.5 md:grid-cols-2">
+                {pos.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3.5 py-2.5" style={{ opacity: p.aktif ? 1 : 0.6 }}>
+                    <span className="min-w-0">
+                      <span className="block break-words text-[14px] font-semibold leading-snug" style={{ color: INK }}>{p.nama}</span>
+                      <span className="block text-[12px]" style={{ color: MUTED }}>{caraTeks(p)}{p.catatan ? ` · ${p.catatan}` : ""}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <span className="text-right">
+                        <span className="block text-[13.5px] font-semibold tabular-nums" style={{ color: INK }}>{rp(p.jumlah)}</span>
+                        <span className="block text-[11.5px]" style={{ color: MUTED }}>{status(p)}</span>
                       </span>
-                      <span className="flex shrink-0 items-center gap-1.5">
-                        <span className="text-right">
-                          <span className="block text-[13.5px] font-semibold tabular-nums" style={{ color: INK }}>{rp(p.jumlah)}</span>
-                          <span className="block text-[11.5px]" style={{ color: MUTED }}>{status(p)}</span>
-                        </span>
-                        {bolehTulis && <Btn size="sm" v="ghost" onClick={() => setForm({ pos: p, kelompok: p.kelompok })}>Ubah</Btn>}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                      {bolehTulis && <Btn size="sm" v="ghost" onClick={() => setForm({ pos: p, kelompok: p.kelompok })}>Ubah</Btn>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </section>
           );
         })}
+
+        {kelompokKosong.length > 0 && (
+          <p className="text-sm leading-snug" style={{ color: MUTED }}>Kategori kosong: {kelompokKosong.map((k) => k.label).join(", ")}.</p>
+        )}
 
         {bolehTulis && jatuh.length > 0 && (
           totalBulanIni

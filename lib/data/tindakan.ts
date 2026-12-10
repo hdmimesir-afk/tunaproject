@@ -131,7 +131,7 @@ export async function daftarTindakan(sesi: Sesi, buku: BukuBulanan[]): Promise<T
   // 8. Buku bulan yang sudah berakhir dan siap ditutup (hanya yang tertua).
   if (boleh(sesi, "periode.tutup")) {
     const tertua = [...buku].reverse().find((b) => b.status === "terbuka" && !b.bulan_berjalan && b.jumlah_transaksi > 0);
-    if (tertua) hasil.push({ id: `per-${tertua.bulan}`, kelompok: "Tutup buku", icon: "calendar", judul: `Buku ${namaBulan(tertua.bulan)} siap ditutup`, rincian: `${tertua.jumlah_transaksi} transaksi · saldo akhir ${rp(tertua.saldo_akhir)}`, aksi: "Tutup buku", href: "/keuangan", mendesak: false });
+    if (tertua) hasil.push({ id: `per-${tertua.bulan}`, kelompok: "Tutup buku", icon: "calendar", judul: `Buku ${namaBulan(tertua.bulan)} siap ditutup`, rincian: `${tertua.jumlah_transaksi} transaksi · saldo akhir ${rp(tertua.saldo_akhir)}`, aksi: "Tutup buku", href: "/keuangan?tab=tutup-buku", mendesak: false });
   }
 
   // Yang mendesak dulu, lalu yang sudah lama menunggu (urutan asal dipertahankan di dalam kelompok).

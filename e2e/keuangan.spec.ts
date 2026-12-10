@@ -38,8 +38,14 @@ test("halaman laporan, siklus, dan dashboard terbuka tanpa galat", async ({ page
   }
 });
 
-test("Keuangan menampilkan kartu tutup buku per bulan", async ({ page }) => {
+test("Keuangan membuka tutup buku dari tab dan tautan langsung", async ({ page }) => {
   await masuk(page, ADMIN);
   await page.goto("/keuangan");
+  const tab = page.getByRole("navigation", { name: "Bagian Keuangan" });
+  await expect(page.getByText("Tutup buku per bulan")).toHaveCount(0);
+  await tab.getByRole("link", { name: "Tutup Buku" }).click();
+  await expect(page.getByText("Tutup buku per bulan")).toBeVisible();
+  await expect(tab.getByRole("link", { name: "Tutup Buku" })).toHaveAttribute("aria-current", "page");
+  await page.reload();
   await expect(page.getByText("Tutup buku per bulan")).toBeVisible();
 });

@@ -33,22 +33,32 @@ function Lencana({ jenis }: { jenis: Ruangan["jenis"] }) {
   return <span className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold leading-none" style={{ background: abf ? "#E4EEFB" : "#DDF3E8", color: abf ? "#2D5F9A" : "#0B6B4A" }}>{JENIS_RUANGAN[jenis]}</span>;
 }
 
+export function StokBelumDitempatkan({ berat }: { berat: number }) {
+  if (berat < 0.0005) return null;
+  return (
+    <p className="rounded-xl bg-[#FBF0D5] px-3 py-2 text-sm leading-snug text-[#704900]">
+      <b>{kg(berat)} stok belum ditempatkan.</b> Belum dihitung dalam persentase isi ruangan.
+    </p>
+  );
+}
+
 export function RuanganPanel({ ruangan, belumDitempatkanKg = 0, ringkas = false, onAtur }: {
   ruangan: Ruangan[]; belumDitempatkanKg?: number; ringkas?: boolean; onAtur?: (r: Ruangan) => void;
 }) {
   if (ruangan.length === 0) {
-    return <p className="rounded-2xl bg-white px-4 py-5 text-center text-[13px]" style={{ color: MUTED }}>Belum ada ruangan gudang dingin yang diatur.</p>;
+    return <div className="space-y-2"><StokBelumDitempatkan berat={belumDitempatkanKg} /><p className="text-sm" style={{ color: MUTED }}>Belum ada ruangan gudang dingin yang diatur.</p></div>;
   }
   const totalIsi = ruangan.reduce((a, r) => a + Math.round(r.isi_kg * 1000), 0) / 1000;
   const totalKap = ruangan.reduce((a, r) => a + Math.round(r.kapasitas_kg * 1000), 0) / 1000;
   return (
     <div className="space-y-2.5">
+      <StokBelumDitempatkan berat={belumDitempatkanKg} />
       <ul className={`grid gap-2.5 ${ringkas ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-4"}`}>
         {ruangan.map((r) => {
           const p = persen(r.isi_kg, r.kapasitas_kg);
           const sisa = Math.max(0, r.kapasitas_kg - r.isi_kg);
           return (
-            <li key={r.id} className="min-w-0 rounded-[20px] bg-white p-3.5" style={{ boxShadow: "0 1px 2px rgba(20,24,40,.06)" }}>
+            <li key={r.id} className="min-w-0 rounded-xl bg-white p-2.5 md:p-3.5" style={{ boxShadow: "0 1px 2px rgba(20,24,40,.06)" }}>
               <div className="flex items-center justify-between gap-2">
                 <span className="flex min-w-0 items-center gap-1.5"><span className="truncate text-[13.5px] font-semibold" style={{ color: INK }}>{r.nama}</span><Lencana jenis={r.jenis} /></span>
                 {!ringkas && onAtur && <Btn size="sm" v="ghost" onClick={() => onAtur(r)}>Atur</Btn>}
@@ -71,8 +81,7 @@ export function RuanganPanel({ ruangan, belumDitempatkanKg = 0, ringkas = false,
         })}
       </ul>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 text-[12px] tabular-nums" style={{ color: MUTED }}>
-        <span>Seluruh ruangan: <b className="font-semibold" style={{ color: INK }}>{kg(totalIsi)}</b> dari {kg(totalKap)} ({formatKg(persen(totalIsi, totalKap), 1)}%)</span>
-        {belumDitempatkanKg > 0.0005 && <span style={{ color: "#8A5A00" }}>{kg(belumDitempatkanKg)} belum ditentukan ruangannya</span>}
+        <span>Stok yang sudah ditempatkan: <b className="font-semibold" style={{ color: INK }}>{kg(totalIsi)}</b> dari {kg(totalKap)} ({formatKg(persen(totalIsi, totalKap), 1)}%)</span>
         {!ringkas && ruangan.some((r) => !r.dikonfirmasi) && <span className="basis-full" style={{ color: "#8A5A00" }}>Kapasitas tiap ruangan masih perkiraan. Tekan Atur buat mastiin angkanya.</span>}
       </div>
     </div>

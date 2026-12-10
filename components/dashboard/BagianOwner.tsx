@@ -12,7 +12,8 @@ import type { DataOwner } from "@/lib/data/dashboardOwner";
 import { rp, waktu } from "@/lib/format";
 import { tampilKg } from "@/lib/logic/grid";
 import { jamWib } from "@/lib/waktu";
-import type { Ruangan } from "@/lib/types/stok";
+import { StokBelumDitempatkan } from "@/components/gudang/Ruangan";
+import type { IsiGudang, Ruangan } from "@/lib/types/stok";
 
 /* Bagian tambahan dashboard owner (permintaan owner 23 Nov 2026). Semua cuma buat dilihat, nggak ada isian. */
 
@@ -73,12 +74,12 @@ export function UangOwner({ saldo, margin, bep, bolehAtur = false }: Pick<DataOw
       )}
       {margin && (
         <div className="rounded-[22px] bg-white p-4" style={{ boxShadow: "0 1px 2px rgba(20,24,40,.06)" }}>
-          <p className="text-[12.5px] font-medium" style={{ color: MUTED }}>Margin profit</p>
+          <p className="text-[12.5px] font-medium" style={{ color: MUTED }}>{margin.biayaBelumLengkap ? "Margin sementara" : "Margin dari biaya tercatat"}</p>
           <p className="mt-1.5 text-[24px] font-semibold tabular-nums tracking-tight" style={{ color: margin.laba < 0 ? MERAH : margin.marginPct !== null ? HIJAU : INK }}>
             {margin.marginPct !== null ? persen(margin.marginPct) : "-"}
           </p>
           <p className="mt-1 text-[12px] leading-snug" style={{ color: MUTED }}>
-            {margin.pendapatan > 0
+            {margin.biayaBelumLengkap ? "Ada proyek terjual dengan biaya belum tercatat." : margin.pendapatan > 0
               ? `${margin.laba < 0 ? "Rugi" : "Untung"} ${rp(Math.abs(margin.laba))} dari penjualan ${rp(margin.pendapatan)}.`
               : "Muncul abis ada yg kejual."}
           </p>
@@ -109,30 +110,35 @@ export function UangOwner({ saldo, margin, bep, bolehAtur = false }: Pick<DataOw
 }
 
 /* ------------------------------------------------- sisa kapasitas gudang */
-export function KapasitasOwner({ ruangan }: { ruangan: Ruangan[] }) {
+export function KapasitasOwner({ ruangan, isiGudang }: { ruangan: Ruangan[]; isiGudang?: IsiGudang }) {
   const aktif = ruangan.filter((r) => r.aktif);
-  if (aktif.length === 0) return null;
   const g = (n: number) => Math.round(n * 1000);
   const kap = aktif.reduce((a, r) => a + g(r.kapasitas_kg), 0);
   const isi = aktif.reduce((a, r) => a + g(r.isi_kg), 0);
   const sisa = kap - isi;
+  const total = isiGudang ? g(isiGudang.isi_sendiri_kg) + g(isiGudang.isi_titipan_kg) : isi;
+  if (aktif.length === 0 && total === 0) return null;
   return (
-    <Kotak judul="Sisa kapasitas gudang dingin" testid="kapasitas-owner">
-      <p className="text-[13px]" style={{ color: INK }}>
-        <b className="text-[22px] font-semibold tabular-nums" style={{ color: sisa <= 0 ? MERAH : HIJAU }}>{kgT(Math.max(0, sisa) / 1000)}</b> masih kosong dari {kgT(kap / 1000)}
+    <Kotak judul="Gudang dingin" testid="kapasitas-owner">
+      <StokBelumDitempatkan berat={Math.max(0, total - isi) / 1000} />
+      <p className="mt-2 text-sm" style={{ color: INK }}>
+        Stok tercatat <b>{kgT(total / 1000)}</b>{aktif.length > 0 && <> · Ruang tersedia <b>{kgT(Math.max(0, sisa) / 1000)}</b></>}
       </p>
-      <ul className="mt-3 divide-y divide-[#EEF0F4] overflow-hidden rounded-2xl bg-white">
-        {aktif.map((r) => {
-          const pct = r.kapasitas_kg > 0 ? Math.min(100, Math.round((r.isi_kg / r.kapasitas_kg) * 100)) : 0;
-          const s = Math.max(0, g(r.kapasitas_kg) - g(r.isi_kg)) / 1000;
-          return (
-            <li key={r.id} className="flex items-baseline justify-between gap-2 px-3.5 py-2 text-[13px]">
-              <span className="font-medium" style={{ color: INK }}>{r.nama}</span>
-              <span className="tabular-nums" style={{ color: pct >= 90 ? MERAH : MUTED }}>sisa {kgT(s)} · terisi {pct}%</span>
-            </li>
-          );
-        })}
-      </ul>
+      {aktif.length > 0 && <details className="mt-2">
+        <summary className="min-h-9 cursor-pointer py-2 text-sm font-medium" style={{ color: MUTED }}>Rincian isi per ruangan</summary>
+        <ul className="divide-y divide-[#DEE3EB]">
+          {aktif.map((r) => {
+            const pct = r.kapasitas_kg > 0 ? Math.min(100, Math.round((r.isi_kg / r.kapasitas_kg) * 100)) : 0;
+            const s = Math.max(0, g(r.kapasitas_kg) - g(r.isi_kg)) / 1000;
+            return (
+              <li key={r.id} className="flex items-baseline justify-between gap-2 py-1.5 text-sm">
+                <span className="font-medium" style={{ color: INK }}>{r.nama}</span>
+                <span className="tabular-nums" style={{ color: pct >= 90 ? MERAH : MUTED }}>sisa {kgT(s)} · terisi {pct}%</span>
+              </li>
+            );
+          })}
+        </ul>
+      </details>}
     </Kotak>
   );
 }

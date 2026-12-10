@@ -1,5 +1,6 @@
 "use client";
 
+import { TabKeuangan, type BagianKeuangan } from "./TabKeuangan";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { DaftarDokumen, Unggah } from "@/components/dokumen/Dokumen";
@@ -27,6 +28,8 @@ type Lini = LiniBiaya;
 export type RingkasLini = { pendapatan: number; uangMasuk: number; biaya: number; piutang: number };
 
 type Props = {
+  tab?: BagianKeuangan;
+  saldo?: number | null;
   /** Halaman biaya satu lini bisnis (25 Nov 2026). Kosong = halaman Keuangan umum (semua biaya, buku kas, biaya tetap). */
   lini?: Lini;
   ringkasLini?: RingkasLini;
@@ -174,7 +177,7 @@ function Putusan({ b }: { b: Biaya }) {
   );
 }
 
-export function KeuanganKelola({ lini, ringkasLini, biaya: semuaBiaya, kategori, siklus, rujukan, kas, buku, bolehTutup, detail, bolehTulis, bolehSetuju, bolehDokumen, hariIni, biayaTetap, pengguna }: Props) {
+export function KeuanganKelola({ lini, ringkasLini, tab = "biaya", saldo = null, biaya: semuaBiaya, kategori, siklus, rujukan, kas, buku, bolehTutup, detail, bolehTulis, bolehSetuju, bolehDokumen, hariIni, biayaTetap, pengguna }: Props) {
   const router = useRouter();
   const dasar = lini ? `/keuangan/${lini}` : "/keuangan";
   const biaya = lini ? semuaBiaya.filter((b) => b.lini_bisnis === lini) : semuaBiaya;
@@ -187,33 +190,37 @@ export function KeuanganKelola({ lini, ringkasLini, biaya: semuaBiaya, kategori,
   const tutupDetail = () => { setUbah(false); setKoreksi(false); router.push(dasar); };
   const menunggu = biaya.filter((b) => b.status === "diajukan");
   const bulan = hariIni.slice(0, 7);
-  const masukBulan = kas.filter((k) => k.arah === "masuk" && k.tanggal.startsWith(bulan)).reduce((a, k) => a + Math.round(k.jumlah * 100), 0) / 100;
-  const keluarBulan = kas.filter((k) => k.arah === "keluar" && k.tanggal.startsWith(bulan)).reduce((a, k) => a + Math.round(k.jumlah * 100), 0) / 100;
+  const bulanIni = buku.find((b) => b.bulan.startsWith(bulan));
+  const masukBulan = bulanIni?.masuk ?? 0;
+  const keluarBulan = bulanIni?.keluar ?? 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 md:space-y-4">
+      {!lini && <TabKeuangan aktif={tab} />}
       {lini && ringkasLini ? (
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4" data-testid="ringkas-lini">
         <Stat value={rp(ringkasLini.pendapatan)} label="Pendapatan bulan ini (tanpa pajak)" tone="ok" />
         <Stat value={rp(ringkasLini.biaya)} label="Biaya disetujui bulan ini" />
-        <Stat value={rp(Math.round((ringkasLini.pendapatan - ringkasLini.biaya) * 100) / 100)} label="Selisih bulan ini" tone={ringkasLini.pendapatan - ringkasLini.biaya < 0 ? "warn" : undefined} />
-        <Stat value={rp(ringkasLini.piutang)} label={`Piutang, uang masuk bulan ini ${rp(ringkasLini.uangMasuk)}`} />
+        <Stat value={rp(Math.round((ringkasLini.pendapatan - ringkasLini.biaya) * 100) / 100)} label="Pendapatan dikurangi biaya bulan ini" tone={ringkasLini.pendapatan - ringkasLini.biaya < 0 ? "warn" : undefined} />
+        <Stat value={rp(ringkasLini.piutang)} label="Piutang" />
+        <Stat value={rp(ringkasLini.uangMasuk)} label="Uang masuk bulan ini" />
       </div>
       ) : (
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
         <Stat value={rp(masukBulan)} label="Uang masuk bulan ini" tone="ok" />
         <Stat value={rp(keluarBulan)} label="Uang keluar bulan ini" />
-        <Stat value={rp(masukBulan - keluarBulan)} label="Selisih bulan ini" tone={masukBulan - keluarBulan < 0 ? "warn" : undefined} />
-        <Stat value={String(menunggu.length)} label="Biaya menunggu Owner" tone={menunggu.length > 0 ? "warn" : undefined} />
+        <Stat value={rp(masukBulan - keluarBulan)} label="Selisih kas bulan ini" tone={masukBulan - keluarBulan < 0 ? "warn" : undefined} />
+        <Stat value={saldo === null ? "—" : rp(saldo)} label="Saldo kas sekarang" tone={saldo !== null && saldo < 0 ? "warn" : undefined} />
       </div>
       )}
 
-      <Card title={lini ? `Biaya dan pengeluaran ${LABEL_LINI_BIAYA[lini]}` : "Biaya"} right={bolehTulis && (
+      {(lini || tab === "biaya") && <Card title={lini ? `Biaya dan pengeluaran ${LABEL_LINI_BIAYA[lini]}` : "Biaya"} right={bolehTulis && (
         <span className="flex flex-wrap justify-end gap-1.5">
           {!lini && <Btn size="sm" v="light" onClick={() => setTotalTetap(true)}>Input total biaya tetap</Btn>}
           <Btn size="sm" onClick={() => setBaru(true)}>Catat biaya</Btn>
         </span>
       )}>
+        {menunggu.length > 0 && <p className="mb-2 px-2 text-sm font-medium text-[#704900]">{menunggu.length} biaya menunggu persetujuan</p>}
         <DataList
           rows={biaya}
           empty={bolehTulis ? "Belum ada biaya. Ketuk Catat biaya, lampirkan notanya, terus ajukan." : "Belum ada biaya."}
@@ -229,13 +236,13 @@ export function KeuanganKelola({ lini, ringkasLini, biaya: semuaBiaya, kategori,
           ]}
           actions={(b) => <Btn size="sm" v="light" onClick={() => router.push(`${dasar}?b=${b.id}`)}>Buka</Btn>}
         />
-      </Card>
+      </Card>}
 
-      {!lini && <BiayaTetap daftar={biayaTetap} biaya={biaya} bolehTulis={bolehTulis} hariIni={hariIni} />}
+      {!lini && tab === "biaya-tetap" && <BiayaTetap daftar={biayaTetap} biaya={biaya} bolehTulis={bolehTulis} hariIni={hariIni} />}
 
-      {!lini && <BukuKas kas={kas} hariIni={hariIni} />}
+      {!lini && tab === "buku-kas" && <BukuKas kas={kas} hariIni={hariIni} />}
 
-      {!lini && <Periode buku={buku} bolehTutup={bolehTutup} />}
+      {!lini && tab === "tutup-buku" && <Periode buku={buku} bolehTutup={bolehTutup} />}
 
       {baru && (
         <Modal title="Catat biaya" onClose={() => setBaru(false)}>

@@ -6,7 +6,7 @@ import { Belum } from "@/components/shell/Belum";
 import { Judul } from "@/components/shell/Judul";
 import { TanpaIzin } from "@/components/shell/TanpaIzin";
 import { requireSesi } from "@/lib/data/auth";
-import { berkasBiaya, bukuBulanan, bukuKas, daftarBiaya, daftarBiayaTetap, kategoriBiaya, rujukanBiaya } from "@/lib/data/keuangan";
+import { berkasBiaya, bukuBulanan, bukuKas, daftarBiaya, daftarBiayaTetap, kategoriBiaya, rujukanBiaya, saldoKas } from "@/lib/data/keuangan";
 import { riwayatKoreksi } from "@/lib/data/koreksi";
 import { petaPengguna } from "@/lib/data/pembelian";
 import { siklusTerbuka } from "@/lib/data/penjualan";
@@ -39,14 +39,16 @@ async function KeuanganData({ searchParams }: { searchParams: PageProps<"/keuang
   if (!boleh(sesi, "keuangan.read")) return <TanpaIzin />;
   const sp = await searchParams;
   const b = z.uuid().safeParse(typeof sp.b === "string" ? sp.b : "");
-  if (sesi.roleId === PERAN_OWNER && sp.lengkap !== "1" && !b.success) {
+  if (sesi.roleId === PERAN_OWNER && sp.lengkap !== "1" && !sp.tab && !b.success) {
     const [lap, buku] = await Promise.all([laporanKeuanganOwner(isPeriodeOwner(sp.periode) ? sp.periode : "30"), bukuBulanan()]);
     return <KeuanganOwner lap={lap} buku={buku} />;
   }
   const bolehTulis = boleh(sesi, "keuangan.write");
-  const [biaya, kategori, siklus, rujukan, kas, buku, biayaTetap] = await Promise.all([
+  const tab = sp.tab === "biaya-tetap" || sp.tab === "buku-kas" || sp.tab === "tutup-buku" ? sp.tab : "biaya";
+  const [biaya, kategori, siklus, rujukan, kas, buku, biayaTetap, saldo] = await Promise.all([
     daftarBiaya(), kategoriBiaya(), bolehTulis ? siklusTerbuka() : Promise.resolve([]),
-    bolehTulis ? rujukanBiaya() : Promise.resolve({ po: [], produksi: [] }), bukuKas(), bukuBulanan(), daftarBiayaTetap(),
+    bolehTulis ? rujukanBiaya() : Promise.resolve({ po: [], produksi: [] }), tab === "buku-kas" ? bukuKas() : Promise.resolve([]), bukuBulanan(),
+    tab === "biaya-tetap" ? daftarBiayaTetap() : Promise.resolve([]), saldoKas(),
   ]);
   const terpilih = b.success ? biaya.find((x) => x.id === b.data) : undefined;
   const [berkas, koreksi, pengguna] = terpilih
@@ -54,6 +56,7 @@ async function KeuanganData({ searchParams }: { searchParams: PageProps<"/keuang
     : [[], [], {}];
   return (
     <KeuanganKelola
+      tab={tab} saldo={saldo}
       biaya={biaya} kategori={kategori} siklus={siklus} rujukan={rujukan} kas={kas} buku={buku} bolehTutup={boleh(sesi, "periode.tutup")} detail={terpilih ? { biaya: terpilih, berkas, koreksi } : null} biayaTetap={biayaTetap} pengguna={pengguna}
       bolehTulis={bolehTulis} bolehSetuju={boleh(sesi, "biaya.setuju")} bolehDokumen={boleh(sesi, "dokumen.write")} hariIni={hariIni()}
     />
