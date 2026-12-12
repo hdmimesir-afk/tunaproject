@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StokBelumDitempatkan } from "@/components/gudang/Ruangan";
 import { tanggal, waktu } from "@/lib/format";
 import { kgOwner, totalBulat } from "@/lib/logic/laporanOwner";
 import type { Barang, Booking, GerakBarang, IsiGudang, Ruangan, UnitStok } from "@/lib/types/stok";
@@ -26,6 +27,8 @@ export function RingkasanWarehouse({ units, ruangan, isi, barang, gerak, booking
   const pctGudang = isi.kapasitas_kg > 0 ? (terisi / isi.kapasitas_kg) * 100 : null;
   const lama = aktif.filter((u) => umurHari(u.masuk_pada, hariIni) >= LAMA_HARI).sort((a, b) => a.masuk_pada.localeCompare(b.masuk_pada));
   const ruang = ruangan.filter((r) => r.aktif).sort((a, b) => a.urutan - b.urutan);
+  // Stok yang belum punya ruangan ikut kehitung di "Gudang terisi" tapi nggak muncul di batang tiap ruangan.
+  const belumDitempatkan = Math.max(0, Math.round((terisi - totalBulat(ruangan, (r) => r.isi_kg)) * 1000) / 1000);
   const barangAktif = barang.filter((b) => b.aktif);
   const perluBeli = barangAktif.filter((b) => b.status_stok !== "aman");
   const namaBarang = new Map(barang.map((b) => [b.id, b]));
@@ -37,13 +40,14 @@ export function RingkasanWarehouse({ units, ruangan, isi, barang, gerak, booking
 
       <DeretAngka>
         <Angka label="Gudang terisi" nilai={pctGudang !== null ? persen(pctGudang) : "-"} tone={pctGudang !== null && pctGudang >= 90 ? "warn" : undefined}
-          ket={isi.kapasitas_kg > 0 ? `Sisa ${kgOwner(Math.max(0, isi.kapasitas_kg - terisi))}` : "Kapasitas belum diisi"} />
+          ket={isi.kapasitas_kg > 0 ? `Sisa ${kgOwner(Math.max(0, isi.kapasitas_kg - terisi))}${belumDitempatkan > 0 ? " · termasuk stok yang belum ditempatkan" : ""}` : "Kapasitas belum diisi"} />
         <Angka label="Stok sendiri" nilai={kgOwner(totalBulat(sendiri, (u) => u.sisa_kg))} ket={`${sendiri.length} unit hasil produksi`} />
         <Angka label="Titipan" nilai={kgOwner(totalBulat(titipan, (u) => u.sisa_kg))} ket={`${titipan.length} unit punya pelanggan`} />
         <Angka label="Penunjang perlu dibeli" nilai={String(perluBeli.length)} tone={perluBeli.length > 0 ? "warn" : undefined} ket={`dari ${barangAktif.length} barang`} />
       </DeretAngka>
 
       <Kotak judul="Isi tiap ruangan" kanan={<Link href="/gudang" className="text-[12.5px] underline" style={{ color: MUTED }}>Gudang Dingin</Link>}>
+        <div className="mb-3 empty:hidden"><StokBelumDitempatkan berat={belumDitempatkan} /></div>
         {ruang.length === 0
           ? <Kosong>Ruangan gudang belum diatur.</Kosong>
           : (

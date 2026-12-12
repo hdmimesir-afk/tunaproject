@@ -34,7 +34,7 @@ export function IsianEkor({ baris, onUbah, grade, bolehGrade, potonganKg, error 
     const baru = ekorBaru(akhir ? tagBerikut(akhir.noTag) : "");
     // Baris baru dirender saat itu juga, baru fokus pindah. Kalau nggak, ketikan berikutnya nyasar ke baris lama.
     flushSync(() => onUbah([...baris, { ...baru, spesies: baris[baris.length - 1]?.spesies || "Tuna" }]));
-    wadah.current?.querySelector<HTMLInputElement>(`[data-kg="${baru.k}"]`)?.focus();
+    wadah.current?.querySelector<HTMLInputElement>(`[data-kg="${baris.length}"]`)?.focus();
   };
   const hapus = (k: string) => onUbah(baris.length > 1 ? baris.filter((b) => b.k !== k) : [ekorBaru()]);
 
@@ -60,9 +60,9 @@ export function IsianEkor({ baris, onUbah, grade, bolehGrade, potonganKg, error 
                   value={b.noTag} onChange={(e) => ubah(b.k, { noTag: e.target.value })} />
                 <input className={sel} style={{ borderColor: "#E2E4EA" }} aria-label={`Spesies ekor ${i + 1}`} placeholder="Jenis ikan" maxLength={40}
                   value={b.spesies} onChange={(e) => ubah(b.k, { spesies: e.target.value })} />
-                <input data-kg={b.k} className={`${sel} text-right tabular-nums`} style={{ borderColor: salah ? "#E4A7A2" : "#E2E4EA" }} aria-label={`Berat ekor ${i + 1} (kg)`}
+                <input data-kg={i} className={`${sel} text-right tabular-nums`} style={{ borderColor: salah ? "#E4A7A2" : "#E2E4EA" }} aria-label={`Berat ekor ${i + 1} (kg)`}
                   placeholder="kg" inputMode="decimal" value={b.kg} onChange={(e) => ubah(b.k, { kg: e.target.value })}
-                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (i === baris.length - 1) tambah(); else wadah.current?.querySelector<HTMLInputElement>(`[data-kg="${baris[i + 1].k}"]`)?.focus(); } }} />
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (i === baris.length - 1) tambah(); else wadah.current?.querySelector<HTMLInputElement>(`[data-kg="${i + 1}"]`)?.focus(); } }} />
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <div>
