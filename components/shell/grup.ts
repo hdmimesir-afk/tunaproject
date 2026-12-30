@@ -8,9 +8,9 @@ export type Grup = { id: string; label: string; icon: IconName; slugs: string[] 
 export const GRUP: Grup[] = [
   { id: "beranda", label: "Beranda", icon: "grid", slugs: ["dashboard"] },
   { id: "penerimaan", label: "Penerimaan", icon: "inbox", slugs: ["penerimaan", "mutu", "persetujuan", "pembelian"] },
-  { id: "produksi", label: "Produksi", icon: "factory", slugs: ["produksi", "produksi/jual", "produksi/jasa", "produksi/titip"] },
+  { id: "produksi", label: "Produksi", icon: "factory", slugs: ["produksi", "produksi/jual", "produksi/jasa", "produksi/titip", "produksi/abf"] },
   { id: "warehouse", label: "Warehouse", icon: "gudang", slugs: ["warehouse", "gudang", "penunjang"] },
-  { id: "niaga", label: "Niaga", icon: "cash", slugs: ["niaga", "penjualan", "keuangan", "keuangan/jual", "keuangan/jasa", "keuangan/titip"] },
+  { id: "niaga", label: "Niaga", icon: "cash", slugs: ["niaga", "penjualan", "keuangan", "keuangan/jual", "keuangan/jasa", "keuangan/titip", "keuangan/abf"] },
   { id: "laporan", label: "Laporan", icon: "chart", slugs: ["laporan", "siklus"] },
   { id: "asisten", label: "Asisten", icon: "sparkles", slugs: ["asisten"] },
   { id: "absensi", label: "Absensi", icon: "clock", slugs: ["absensi"] },

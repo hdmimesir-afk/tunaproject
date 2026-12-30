@@ -40,7 +40,7 @@ async function NiagaData({ searchParams }: { searchParams: PageProps<"/niaga">["
   const [jual, uang, lini] = await Promise.all([
     boleh(sesi, "penjualan.read") ? laporanPenjualanOwner(periode) : Promise.resolve(null),
     bacaUang ? laporanKeuanganOwner(periode) : Promise.resolve(null),
-    bacaUang ? Promise.all((["jual", "jasa", "titip"] as const).map(async (l) => ({ lini: l, ...(await ringkasLini(l, bulan)) }))) : Promise.resolve(null),
+    bacaUang ? Promise.all((["jual", "jasa", "titip", "abf"] as const).map(async (l) => ({ lini: l, ...(await ringkasLini(l, bulan)) }))) : Promise.resolve(null),
   ]);
   return <RingkasanNiaga periode={periode} dari={dari} sampai={sampai} jual={jual} uang={uang} lini={lini} />;
 }

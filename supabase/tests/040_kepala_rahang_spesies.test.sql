@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(9);
 
-select ok(exists (select 1 from public.component_categories where nama = 'Kepala' and komponen = 'hasil_samping'), 'ada kategori Kepala');
+select ok(exists (select 1 from public.component_categories where nama = 'Kepala tanpa rahang' and komponen = 'hasil_samping'), 'ada kategori Kepala (sekarang Kepala tanpa rahang)');
 select ok(exists (select 1 from public.component_categories where nama = 'Rahang' and komponen = 'hasil_samping'), 'ada kategori Rahang');
 select ok(not exists (select 1 from public.component_categories where lower(nama) = 'kepala dan rahang'), 'kategori gabungan udah nggak ada');
 insert into public.buyers (nama) values ('Pemilik 40');

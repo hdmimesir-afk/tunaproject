@@ -22,9 +22,9 @@ insert into public.production_loin_totals (production_id, grade_id, kg) values
   ('d4200000-0000-0000-0000-000000000002', (select id from public.grades where kode = 'A-SO'), 50);
 insert into public.production_components (production_id, category_id, kg) values
   ('d4200000-0000-0000-0000-000000000001', (select id from public.component_categories where nama = 'Rahang'), 10),
-  ('d4200000-0000-0000-0000-000000000001', (select id from public.component_categories where nama = 'Toro'), 5),
-  ('d4200000-0000-0000-0000-000000000001', (select id from public.component_categories where nama = 'Kepala'), 20),
-  ('d4200000-0000-0000-0000-000000000001', (select id from public.component_categories where nama = 'Daging kerok'), 3),
+  ('d4200000-0000-0000-0000-000000000001', (select id from public.component_categories where nama = 'Toro/Belly'), 5),
+  ('d4200000-0000-0000-0000-000000000001', (select id from public.component_categories where nama = 'Kepala tanpa rahang'), 20),
+  ('d4200000-0000-0000-0000-000000000001', (select id from public.component_categories where lower(nama) = 'daging kerok'), 3),
   ('d4200000-0000-0000-0000-000000000002', (select id from public.component_categories where nama = 'Tetelan merah'), 4);
 
 select is((select count(*)::int from public.tarif_jasa_produksi where harga_per_kg = 0), 7, '7 kelompok tarif, awalnya nol');

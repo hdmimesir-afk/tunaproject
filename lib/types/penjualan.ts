@@ -59,7 +59,7 @@ export type BarisInvoice = { uraian: string; kg?: number; harga_per_kg?: number;
 export type Invoice = {
   id: string;
   kode: string;
-  jenis: "penjualan" | "gudang_dingin" | "jasa_produksi";
+  jenis: "penjualan" | "gudang_dingin" | "jasa_produksi" | "jasa_abf";
   subtotal: number;
   diskon: number;
   pajak: number;

@@ -49,7 +49,7 @@ const FormBiaya = z.object({
   poId: Opsional.pipe(z.uuid().nullable()),
   produksiId: Opsional.pipe(z.uuid().nullable()),
   // Lini bisnis buat biaya tanpa proyek (25 Nov 2026). Kosong = biaya umum. Yang punya proyek ikut lini proyeknya.
-  lini: z.enum(["", "jual", "jasa", "titip"]).optional().transform((s) => (s ? s : null)),
+  lini: z.enum(["", "jual", "jasa", "titip", "abf"]).optional().transform((s) => (s ? s : null)),
 });
 
 /** Abis simpan atau koreksi: atur lini bisnis biaya yang nggak punya proyek. */

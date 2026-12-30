@@ -24,7 +24,7 @@ export type Biaya = {
   fixed_cost_id?: string | null;
   bulan_tetap?: string | null;
   /** Lini bisnis (25 Nov 2026): ikut proyeknya, atau dipilih manual. null = biaya umum. */
-  lini_bisnis?: "jual" | "jasa" | "titip" | null;
+  lini_bisnis?: "jual" | "jasa" | "titip" | "abf" | null;
   /** Bulan total biaya tetap (27 Nov 2026): diisi kalau biaya ini total sebulan tanpa rincian per pos. */
   total_tetap?: string | null;
 };

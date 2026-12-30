@@ -431,10 +431,16 @@ export const BAB: Bab[] = [
       {
         judul: "Menerima titipan",
         peran: ["owner", "admin", "qc", "petugas"],
-        langkah: ["Tekan Terima titipan (di kartu Titipan pelanggan atau di proyek titipnya).", "Pilih pelanggan, produk, dan grade. Isi Spesies kalau ada, misalnya cumi atau tuna sirip kuning.", "Pilih Kondisi dan isi Berat (kg).", "Pilih Ruangan. Boleh dikosongin dulu, dipindah nanti.", "Kalau perlu, centang Dibekukan di ABF. Jasa ini ditagih terpisah.", "Tekan Terima titipan."],
+        langkah: ["Tekan Terima titipan (di kartu Titipan pelanggan atau di proyek titipnya).", "Pilih pelanggan, produk (ikan utuh juga ada), dan grade. Isi Spesies kalau ada, misalnya cumi atau tuna sirip kuning.", "Pilih Kondisi dan isi Berat (kg).", "Pilih Ruangan. Boleh dikosongin dulu, dipindah nanti.", "Kalau perlu, centang Dibekukan di ABF dulu, terus isi Harga ABF (Rp/kg). Jasa ini ditagih terpisah sebagai Jasa ABF.", "Cek Tarif simpan (Rp/kg/hari). Keisi otomatis dari tarif umum, ganti kalau pelanggan ini harganya beda.", "Tekan Terima titipan."],
         gambar: "07-gudang-titipan",
         keterangan: "Form Terima titipan.",
-        catatan: "Titipan diambilnya dari sini juga, lewat tombol Ambil di barisnya. Tagihan jasanya kebikin otomatis.",
+        catatan: "Titipan diambilnya dari sini juga, lewat tombol Ambil di barisnya. Biaya simpannya kebikin otomatis pakai tarif titipan itu, minimal 10 hari.",
+      },
+      {
+        judul: "Ganti tarif satu titipan",
+        peran: ["owner", "admin", "qc", "petugas"],
+        langkah: ["Di baris titipan, tekan Tarif.", "Ganti Tarif simpan atau Harga ABF.", "Tulis alasannya, terus tekan Simpan tarif."],
+        catatan: "Tarif simpan baru kepake buat barang yg keluar setelahnya. Harga ABF yg udah dibikin invoice nggak bisa diganti lagi.",
       },
       {
         judul: "Melampirkan tanda terima dan tagihan",
@@ -444,9 +450,31 @@ export const BAB: Bab[] = [
       {
         judul: "Melihat rincian tagihan jasa",
         peran: ["owner", "finance", "admin"],
-        langkah: ["Di bagian Tagihan jasa gudang, tekan Rincian.", "Baca hitungannya: lama simpan, berat, dan tarif.", "Kalau pelanggan minta, tekan Cetak rincian."],
+        langkah: ["Di bagian Tagihan jasa simpan, tekan Rincian.", "Baca hitungannya: lama simpan, berat, dan tarif.", "Kalau pelanggan minta, tekan Cetak rincian."],
         gambar: "07-gudang-rincian",
         keterangan: "Rincian hitungan jasa simpan.",
+      },
+    ],
+  },
+  {
+    slug: "abf",
+    judul: "Jasa ABF",
+    kelompok: "Produksi",
+    ringkas: "Barang pelanggan yg dibekukan di ABF dulu sebelum disimpan di CS. Harganya per kg, ditagih sebagai lini Jasa ABF sendiri.",
+    peran: SEMUA,
+    menu: "/produksi/abf",
+    tugas: [
+      {
+        judul: "Menerima barang ABF",
+        peran: ["owner", "admin", "qc", "petugas"],
+        langkah: ["Tekan Terima barang ABF.", "Pilih pelanggan, produk, dan isi Berat (kg).", "Cek Harga ABF (Rp/kg), bawaannya dari tarif umum. Ganti kalau harganya beda.", "Cek Tarif simpan buat nanti pas barangnya disimpan di CS.", "Tekan Terima barang ABF."],
+        catatan: "Biaya ABF langsung kecatat pas barang diterima. Abis beku barangnya tetep jadi titipan, kelihatan juga di Titip barang, dan biaya simpannya ditagih pas diambil.",
+      },
+      {
+        judul: "Bikin invoice Jasa ABF",
+        peran: ["owner", "finance", "admin"],
+        langkah: ["Buka Penjualan, bagian invoice jasa gudang.", "Pilih pelanggan, terus centang tagihan ABF-nya.", "Tekan Terbitkan invoice Jasa ABF."],
+        catatan: "ABF sama biaya simpan dibikin invoice sendiri sendiri, biar pendapatannya kehitung di lini masing masing.",
       },
     ],
   },
@@ -662,11 +690,11 @@ export const BAB: Bab[] = [
       },
     ],
   },
-  ...(["jual", "jasa", "titip"] as const).map((l): Bab => ({
+  ...(["jual", "jasa", "titip", "abf"] as const).map((l): Bab => ({
     slug: `keuangan-${l}`,
-    judul: { jual: "Keuangan jual loin", jasa: "Keuangan jasa proses", titip: "Keuangan titip barang" }[l],
+    judul: { jual: "Keuangan jual loin", jasa: "Keuangan jasa proses", titip: "Keuangan titip barang", abf: "Keuangan jasa ABF" }[l],
     kelompok: "Niaga",
-    ringkas: `Biaya dan pengeluaran khusus lini ${{ jual: "jual loin", jasa: "jasa proses loin", titip: "titip barang" }[l]}, plus pendapatan, biaya, selisih, dan piutangnya bulan ini.`,
+    ringkas: `Biaya dan pengeluaran khusus lini ${{ jual: "jual loin", jasa: "jasa proses loin", titip: "titip barang", abf: "jasa ABF" }[l]}, plus pendapatan, biaya, selisih, dan piutangnya bulan ini.`,
     peran: ["owner", "finance", "admin"],
     menu: `/keuangan/${l}`,
     tugas: [

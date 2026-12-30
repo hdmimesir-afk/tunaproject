@@ -400,7 +400,7 @@ function InvoiceModal({ d, bolehInvoice, bolehBayar, bolehDokumen, hariIni, kore
     <Modal title={`${inv.kode} · ${inv.buyer_nama}`} onClose={onTutup}>
       <div className="flex flex-wrap items-center gap-1.5">
         <Pill t={LABEL_TAGIHAN[inv.status_tagihan]} />
-        <Pill t={inv.jenis === "gudang_dingin" ? "Jasa gudang dingin" : inv.jenis === "jasa_produksi" ? "Jasa produksi" : "Penjualan"} />
+        <Pill t={inv.jenis === "gudang_dingin" ? "Jasa gudang dingin" : inv.jenis === "jasa_produksi" ? "Jasa produksi" : inv.jenis === "jasa_abf" ? "Jasa ABF" : "Penjualan"} />
         <span className="text-[12px]" style={{ color: MUTED }}>terbit {tanggal(inv.tanggal)} · jatuh tempo {tanggal(inv.jatuh_tempo)}{inv.hari_telat > 0 ? ` · terlambat ${inv.hari_telat} hari` : ""}</span>
       </div>
       <Inner className="!p-3.5">
@@ -474,6 +474,10 @@ function InvoiceJasa({ jasa }: { jasa: JasaBelumDitagih[] }) {
   const pembeliJasa = useMemo(() => [...new Map(jasa.map((j) => [j.buyer_id, j.pemilik_nama])).entries()], [jasa]);
   const baris = jasa.filter((j) => j.buyer_id === buyer);
   const total = baris.filter((j) => pilih.includes(j.id)).reduce((a, j) => a + Math.round(j.jumlah * 100), 0) / 100;
+  // ABF dibikin invoice Jasa ABF sendiri (30 Des 2026): milih ABF ngelepas pilihan simpan, dan sebaliknya.
+  const abf = (id: string) => jasa.find((j) => j.id === id)?.jenis === "abf";
+  const pilihAbf = pilih.length > 0 && abf(pilih[0]);
+  const centang = (id: string, ya: boolean) => setPilih((p) => (!ya ? p.filter((x) => x !== id) : [...p.filter((x) => abf(x) === abf(id)), id]));
   return (
     <form action={action} className="space-y-3 px-2.5 pb-2.5">
       <input type="hidden" name="buyerId" value={buyer} />
@@ -486,11 +490,13 @@ function InvoiceJasa({ jasa }: { jasa: JasaBelumDitagih[] }) {
       </Field>
       {baris.map((j) => (
         <label key={j.id} className="flex items-center gap-3 rounded-2xl bg-white px-3.5 py-2.5 text-[13px]">
-          <input type="checkbox" className="h-4 w-4 accent-[#00171F]" checked={pilih.includes(j.id)} onChange={(e) => setPilih((p) => (e.target.checked ? [...p, j.id] : p.filter((x) => x !== j.id)))} />
+          <input type="checkbox" className="h-4 w-4 accent-[#00171F]" checked={pilih.includes(j.id)} onChange={(e) => centang(j.id, e.target.checked)} />
           <span className="flex-1">{j.kode} · {j.jenis === "abf" ? "ABF" : "Simpan"} · {kgTeks(j.kg_dasar)}</span><b>{rp(j.jumlah)}</b>
         </label>
       ))}
-      {pilih.length > 0 && <KonfirmasiDua full size="sm" label={`Terbitkan invoice jasa · ${rp(total)}`} labelYa="Ya, terbitkan invoice jasa" pending={pending} pesan={`Invoice jasa gudang dingin sebesar ${rp(total)} bakal dibikin, lengkap sama rincian hitungannya.`} />}
+      {baris.some((j) => j.jenis === "abf") && baris.some((j) => j.jenis !== "abf") && <p className="text-[12px]" style={{ color: MUTED }}>ABF sama simpan dibikin invoice sendiri sendiri.</p>}
+      {pilih.length > 0 && <KonfirmasiDua full size="sm" label={`Terbitkan invoice ${pilihAbf ? "Jasa ABF" : "jasa"} · ${rp(total)}`} labelYa="Ya, terbitkan invoice" pending={pending}
+        pesan={`Invoice ${pilihAbf ? "Jasa ABF" : "jasa gudang dingin"} sebesar ${rp(total)} bakal dibikin, lengkap sama rincian hitungannya.`} />}
     </form>
   );
 }

@@ -114,7 +114,7 @@ export async function laporanMutuOwner(periode: PeriodeOwner): Promise<LaporanMu
 }
 
 /* ------------------------------------------------------------------ penjualan */
-export type TagihanOwner = { id: string; kode: string; jenis: "penjualan" | "gudang_dingin"; buyer_nama: string; tanggal: string; jatuh_tempo: string;
+export type TagihanOwner = { id: string; kode: string; jenis: "penjualan" | "gudang_dingin" | "jasa_produksi" | "jasa_abf"; buyer_nama: string; tanggal: string; jatuh_tempo: string;
   total: number; dibayar: number; sisa: number; status_tagihan: StatusTagihan; hari_telat: number };
 export type LaporanPenjualanOwner = {
   periode: PeriodeOwner; dari: string; sampai: string;

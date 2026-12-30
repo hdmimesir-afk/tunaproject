@@ -15,7 +15,7 @@ const kgTeks = (n: number) => `${formatKg(n)} kg`;
 const teksPesanan = (p: Pesanan) => `${p.kode} ${p.buyer_nama} ${p.invoice_kode ?? ""} ${LABEL_PESANAN[p.status]} ${p.siklus_kode ?? ""} ${p.jenis === "jasa" ? "jasa" : ""}`;
 /** Status pesanan; pesanan jasa yang "terkirim" artinya udah ditagih. */
 const statusPesanan = (p: Pesanan) => (p.jenis === "jasa" && p.status === "terkirim" ? "Udah ditagih" : LABEL_PESANAN[p.status]);
-const JENIS_INVOICE: Record<Invoice["jenis"], string> = { penjualan: "Penjualan", gudang_dingin: "Jasa gudang", jasa_produksi: "Jasa produksi" };
+const JENIS_INVOICE: Record<Invoice["jenis"], string> = { penjualan: "Penjualan", gudang_dingin: "Jasa gudang", jasa_produksi: "Jasa produksi", jasa_abf: "Jasa ABF" };
 const teksInvoice = (i: Invoice) => `${i.kode} ${i.buyer_nama} ${JENIS_INVOICE[i.jenis] ?? ""} ${i.status_tagihan.replaceAll("_", " ")}`;
 const KOLOM_PESANAN = "md:grid md:grid-cols-[minmax(0,1.3fr)_120px_150px_120px_110px_20px] md:items-center md:gap-5";
 const KOLOM_INVOICE = "md:grid md:grid-cols-[minmax(0,1.3fr)_110px_150px_170px_150px_20px] md:items-center md:gap-5";

@@ -41,6 +41,17 @@ const Kg = z.string().trim().transform((s, ctx) => {
   return kgDariGram(g);
 });
 const Opsional = z.string().trim().transform((s) => (s === "" ? null : s));
+/** Tarif Rp/kg yg boleh kosong (kosong = nggak diubah / ikut tarif umum). */
+const TarifOpsional = (pesan: string) => {
+  const angka = AngkaId({ pesan, min: 0, max: 100_000_000 });
+  return z.string().trim().optional().transform((s, ctx): number | null => {
+    if (!s) return null;
+    const r = angka.safeParse(s);
+    if (r.success) return r.data;
+    ctx.addIssue({ code: "custom", message: r.error.issues[0]?.message ?? pesan });
+    return z.NEVER;
+  });
+};
 
 /* ------------------------------------------------------- ambil stok */
 const FormAmbil = z.object({ unitId: z.uuid(), kg: Kg, alasan: z.string().trim().max(300) });
@@ -84,7 +95,18 @@ const FormTitipan = z.object({
   siklusId: Opsional.pipe(z.uuid().nullable()).optional(),
   // Spesies barang titipan (27 Nov 2026), misalnya cumi atau tuna sirip kuning. Boleh kosong.
   spesies: z.string().trim().max(60, "Maksimal 60 huruf").optional().transform((s) => s ?? ""),
+  // Tarif titipan ini (30 Des 2026): keisi otomatis dari tarif umum, bisa diganti per pelanggan.
+  tarifSimpan: TarifOpsional("Isi tarif simpan"),
+  tarifAbf: TarifOpsional("Isi harga ABF"),
 });
+
+/** Abis terima titipan: simpan tarif titipannya (fungsi terpisah, biar fungsi terima lama nggak berubah). */
+async function aturTarif(unitId: string | undefined, tarifSimpan: number | null, tarifAbf: number | null): Promise<string | null> {
+  if (!unitId || (tarifSimpan === null && tarifAbf === null)) return null;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("atur_tarif_titipan", { p_unit: unitId, p_tarif_simpan: tarifSimpan, p_tarif_abf: tarifAbf, p_alasan: "" });
+  return error ? pesanDb(error) : null;
+}
 
 /** Abis terima atau koreksi titipan: isi spesiesnya (fungsi terpisah, biar fungsi terima/koreksi lama nggak berubah). */
 async function aturSpesies(unitId: string | undefined, spesies: string, alasan = ""): Promise<string | null> {
@@ -103,9 +125,26 @@ export async function terimaTitipan(_: HasilForm, fd: FormData): Promise<HasilFo
     ...(p.data.ruanganId ? { p_room: p.data.ruanganId } : {}),
     ...(p.data.siklusId ? { p_cycle: p.data.siklusId } : {}),
   }, "Titipan diterima.");
-  if (hasil?.error || hasil?.kolom || !p.data.spesies) return hasil;
+  if (hasil?.error || hasil?.kolom) return hasil;
+  const salahTarif = await aturTarif(hasil?.id, p.data.tarifSimpan, p.data.perluAbf === "on" ? p.data.tarifAbf : null);
+  if (salahTarif) return { ...hasil, error: `Titipan kesimpan, tapi tarifnya belum: ${salahTarif}. Atur lewat tombol Tarif di daftar titipan.` };
+  if (!p.data.spesies) return hasil;
   const salah = await aturSpesies(hasil?.id, p.data.spesies);
   return salah ? { ...hasil, error: `Titipan kesimpan, tapi spesiesnya belum: ${salah}` } : hasil;
+}
+
+/** Ganti tarif satu titipan (30 Des 2026). Ganti angka yg udah ada wajib alasan, kecatat di riwayat koreksi. */
+export async function ubahTarifTitipan(_: HasilForm, fd: FormData): Promise<HasilForm> {
+  const p = z.object({
+    unitId: z.uuid(),
+    tarifSimpan: TarifOpsional("Isi tarif simpan"),
+    tarifAbf: TarifOpsional("Isi harga ABF"),
+    alasan: z.string().trim().max(500, "Maksimal 500 huruf"),
+  }).safeParse(Object.fromEntries(fd.entries()));
+  if (!p.success) return { kolom: z.flattenError(p.error).fieldErrors };
+  return panggil("gudang.write", "atur_tarif_titipan", {
+    p_unit: p.data.unitId, p_tarif_simpan: p.data.tarifSimpan, p_tarif_abf: p.data.tarifAbf, p_alasan: p.data.alasan,
+  }, "Tarif titipan disimpan.");
 }
 
 /* ----------------------------------------------------- ruangan gudang */

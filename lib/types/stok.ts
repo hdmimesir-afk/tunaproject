@@ -33,6 +33,9 @@ export type UnitStok = {
   spesies?: string;
   /** Jenis pemilik titipan: PT/perusahaan atau perorangan. */
   buyers?: { jenis_pemilik: "pt" | "perorangan" } | null;
+  /** Tarif titipan ini (30 Des 2026). Kosong = ikut tarif umum di Gudang Dingin. */
+  tarif_simpan?: number | null;
+  tarif_abf?: number | null;
 };
 
 /** "PT" atau "Perorangan" buat label pemilik titipan. */

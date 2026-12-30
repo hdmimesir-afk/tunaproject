@@ -8,9 +8,9 @@ export const LABEL_KELOMPOK: Record<KelompokJasa, string> = {
   loin_co: "Loin CO",
   loin_natural: "Loin natural",
   rahang: "Rahang",
-  toro: "Toro",
+  toro: "Toro/Belly",
   tetelan_merah: "Tetelan merah",
-  tetelan_hitam: "Tetelan hitam",
+  tetelan_hitam: "Daging hitam",
   limbah: "Sisa/Limbah",
 };
 

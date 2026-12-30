@@ -74,7 +74,7 @@ select lives_ok(
   'tiga loin ditimbang dengan tiga desimal');
 select lives_ok(
   $$select public.simpan_komponen((select id from public.productions where catatan = 'full-prd'),
-      jsonb_build_array(jsonb_build_object('category_id', (select id from public.component_categories where nama = 'Toro'), 'kg', 20)), 30, null)$$,
+      jsonb_build_array(jsonb_build_object('category_id', (select id from public.component_categories where nama = 'Toro/Belly'), 'kg', 20)), 30, null)$$,
   'hasil samping 20 kg dan limbah 30 kg ditimbang, susut belum');
 select is(
   (select n.masuk_kg::text || '/' || n.loin_kg::text || '/' || n.samping_kg::text || '/' || n.belum_jelas_kg::text

@@ -111,7 +111,7 @@ select results_eq($$select loin_kg::text from public.v_neraca_produksi n join pu
 -- Komponen hasil dan neraca.
 select lives_ok(
   $$select public.simpan_komponen((select id from public.productions where catatan = 'uji-prd'),
-      jsonb_build_array(jsonb_build_object('category_id', (select id from public.component_categories where nama = 'Toro'), 'kg', 10)), 5, null)$$,
+      jsonb_build_array(jsonb_build_object('category_id', (select id from public.component_categories where nama = 'Toro/Belly'), 'kg', 10)), 5, null)$$,
   'hasil samping dan limbah tersimpan, susut belum ditimbang');
 select results_eq(
   $$select belum_jelas_kg::text from public.v_neraca_produksi n join public.productions p on p.id = n.production_id where p.catatan = 'uji-prd'$$,

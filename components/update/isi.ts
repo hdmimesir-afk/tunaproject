@@ -42,6 +42,7 @@ export const PERJALANAN = [
   { tanggal: "27 November", judul: "Kepala dan rahang dipisah, spesies titipan, jenis pemilik", isi: "Hasil samping Kepala dan rahang sekarang dipisah jadi Kepala sama Rahang (data lama masuk ke Kepala, dulu ditimbang gabung). Titipan punya isian Spesies pas terima dan koreksi, dan keliatan di daftar titipan sama Ringkasan Produksi. Pelanggan sekarang ada jenisnya, PT atau perorangan, diatur di Pengaturan bagian Pembeli dan pemilik titipan." },
   { tanggal: "27 November", judul: "Input total biaya tetap bulanan", isi: "Di menu Niaga, Keuangan, sebelah tombol Catat biaya sekarang ada tombol Input total biaya tetap (sama juga di bagian Biaya tetap di bawahnya). Tinggal pilih bulannya terus isi totalnya, misalnya Oktober 200.000.000, gak perlu rincian per pos. Totalnya masuk jadi biaya, diajukan ke Owner, dan abis disetujui ngurangin laba bulan itu. Satu bulan pilih salah satu ya, input total atau catat per pos, biar gak kehitung dobel. Fitur pos biaya tetap tetep ada. Kalo angkanya salah, koreksi aja biayanya kayak biasa." },
   { tanggal: "1 Desember", judul: "Tarif jasa produksi per kg", isi: "Di Niaga, Keuangan jasa proses sekarang ada form tarif per kg buat 7 kelompok hasil: Loin CO, Loin natural, Rahang, Toro, Tetelan merah, Tetelan hitam, sama Sisa/Limbah (kepala, tulang, ekor, kulit, sirip). Di sebelahnya ada Tagihan jasa per batch, berat tiap kelompok udah keisi otomatis dari hasil produksi batch itu dan masih bisa dikoreksi. Pencet Bikin tagihan, invoice nya langsung terbit ke pemilik ikan dan masuk pendapatan batch itu. Loin CO atau natural dipilih di rincian produksi jasa. Kalo produksinya dikoreksi abis ditagih, batch nya ditandai Berat berubah, tinggal pencet Perbarui pake alasan. Ganti tarif juga wajib alasan dan kecatat riwayatnya." },
+  { tanggal: "30 Desember", judul: "Tarif titip per pelanggan, Jasa ABF, komponen hasil baru", isi: "Pas terima titipan sekarang ada isian Tarif simpan (Rp/kg/hari), otomatis keisi 76 tapi bisa diganti per pelanggan, dan biaya simpannya ngikut angka itu. Mau ganti belakangan tinggal pencet Tarif di baris titipannya, wajib alasan. Jasa ABF sekarang punya menu sendiri di Produksi: terima barang yg mau dibekukan, isi harga per kg (bawaan 3.500), biayanya langsung kecatat. Invoice ABF dibikin terpisah dari biaya simpan dan pendapatannya masuk lini Jasa ABF, ada halaman Keuangan jasa ABF juga. Komponen hasil produksi sekarang 11 jenis sesuai urutan tim: Rahang, Toro/Belly, Tetelan merah, Daging hitam, Tetelan coklat, Tulang belakang, Kepala tanpa rahang, Ekor, Sirip, Iga, Kulit. Data lama ikut ganti nama, Kepala utuh sama Daging kerok disembunyiin. Pilihan produk Ikan utuh juga udah ada di titip barang." },
 ] as const;
 
 /* -------------------------------------------------------------- terbaru */
@@ -300,6 +301,7 @@ export const MATRIKS: { menu: string; ada: boolean[] }[] = [
   { menu: "Jual loin", ada: SEMUA },
   { menu: "Jasa proses loin", ada: SEMUA },
   { menu: "Titip barang", ada: SEMUA },
+  { menu: "Jasa ABF", ada: SEMUA },
   { menu: "Warehouse", ada: SEMUA },
   { menu: "Gudang Dingin", ada: SEMUA },
   { menu: "Barang Penunjang", ada: SEMUA },
@@ -309,6 +311,7 @@ export const MATRIKS: { menu: string; ada: boolean[] }[] = [
   { menu: "Keuangan jual loin", ada: [true, true, true, false, false] },
   { menu: "Keuangan jasa proses", ada: [true, true, true, false, false] },
   { menu: "Keuangan titip barang", ada: [true, true, true, false, false] },
+  { menu: "Keuangan jasa ABF", ada: [true, true, true, false, false] },
   { menu: "Laporan", ada: [true, true, true, false, false] },
   { menu: "Rincian Proyek", ada: SEMUA },
   { menu: "Asisten AI", ada: SEMUA },

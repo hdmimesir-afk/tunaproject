@@ -22,6 +22,7 @@ const KICKER: Record<LiniBiaya, string> = {
   jual: "Biaya dan pengeluaran buat jual loin (ikan sendiri), plus pendapatannya",
   jasa: "Biaya dan pengeluaran buat jasa proses loin (ikan punya PT), plus pendapatannya",
   titip: "Biaya dan pengeluaran buat titip barang (gudang dingin), plus pendapatannya",
+  abf: "Biaya dan pengeluaran buat jasa ABF (pembekuan barang pelanggan), plus pendapatannya",
 };
 
 /** Halaman keuangan satu lini bisnis (permintaan tim 24 Nov 2026): input biaya dan pengeluaran lini itu, plus ringkasannya. */

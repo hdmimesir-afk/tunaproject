@@ -13,22 +13,22 @@ import { boleh } from "@/lib/izin";
 
 type Sp = Promise<Record<string, string | string[] | undefined>>;
 
-/** Data gudang dingin buat dua halaman: Gudang Dingin (ruangan, stok sendiri, tarif, jadwal) dan
-    Produksi, Titip barang (proyek titip, titipan, tagihan jasa). */
-export async function HalamanGudang({ bagian, searchParams }: { bagian: "gudang" | "titip"; searchParams: Sp }) {
+/** Data gudang dingin buat tiga halaman: Gudang Dingin (ruangan, stok sendiri, tarif, jadwal),
+    Produksi, Titip barang (proyek titip, titipan, tagihan simpan), dan Produksi, Jasa ABF (barang ABF, tagihan ABF). */
+export async function HalamanGudang({ bagian, searchParams }: { bagian: "gudang" | "titip" | "abf"; searchParams: Sp }) {
   const sesi = await requireSesi();
   if (!boleh(sesi, "gudang.read")) return <TanpaIzin />;
   const bolehTulis = boleh(sesi, "gudang.write");
   const sp = await searchParams;
   // Dari proyek titip (atau form produksi lini Titip barang): form Terima titipan langsung kebuka dengan proyeknya.
   const titipAwal = z.uuid().safeParse(typeof sp.titip === "string" ? sp.titip : "");
-  const titip = bagian === "titip";
+  const titip = bagian !== "gudang";
   const [units, isi, ruangan, tagihan, tarif, booking, mitra, pelanggan, produk, grade, proyek, pt] = await Promise.all([
     daftarUnit(),
     isiGudang(),
     daftarRuangan(),
     titip ? daftarTagihan() : Promise.resolve([]),
-    titip ? Promise.resolve([]) : daftarTarif(),
+    daftarTarif(),
     titip ? Promise.resolve([]) : daftarBooking(),
     mitraAktif(),
     bolehTulis ? pelangganAktif() : Promise.resolve([]),
@@ -48,10 +48,13 @@ export async function HalamanGudang({ bagian, searchParams }: { bagian: "gudang"
   ]);
   // Bikin proyek titip butuh izin mulai produksi (fungsinya sama: mulai_produksi lini titip).
   const bolehProyek = bolehTulis && boleh(sesi, "produksi.write");
+  // Tarif umum yg berlaku hari ini (daftarnya urut berlaku_dari terbaru dulu), buat isian awal tarif titipan.
+  const hari = hariIni();
+  const berlaku = (jenis: "simpan" | "abf", cadangan: number) => tarif.find((a) => a.jenis === jenis && a.berlaku_dari <= hari)?.tarif_per_kg ?? cadangan;
   return (
-    <GudangKelola key={titipAwal.data ?? "-"} bagian={bagian}
-      atas={titip ? <ProyekTitip proyek={proyek} pt={pt} hariIni={hariIni()} bolehBuat={bolehProyek} /> : null}
-      titipan={titipan} sendiri={sendiri} bolehStok={boleh(sesi, "stok.write")} isi={isi} ruangan={ruangan} tagihan={tagihan} tarif={tarif} booking={booking}
+    <GudangKelola key={titipAwal.data ?? "-"} bagian={bagian} tarifUmum={{ simpan: berlaku("simpan", 76), abf: berlaku("abf", 3500) }}
+      atas={bagian === "titip" ? <ProyekTitip proyek={proyek} pt={pt} hariIni={hari} bolehBuat={bolehProyek} /> : null}
+      titipan={titipan} sendiri={sendiri} bolehStok={boleh(sesi, "stok.write")} isi={isi} ruangan={ruangan} tagihan={tagihan} tarif={titip ? [] : tarif} booking={booking}
       pelanggan={pelanggan} produk={produk} grade={grade} mitra={mitra} bolehTulis={bolehTulis}
       proyekTitip={proyek.filter((x) => x.lini_bisnis === "titip")} titipAwal={titipAwal.success ? titipAwal.data : null} koreksi={koreksi} pengguna={pengguna} bolehTarif={boleh(sesi, "pengaturan.write")} hariIni={hariIni()}
       lampiran={bolehLampiran ? { dokumen, bolehTulis: boleh(sesi, "dokumen.write") } : null} />

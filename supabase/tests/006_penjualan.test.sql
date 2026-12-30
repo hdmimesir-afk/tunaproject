@@ -1,7 +1,7 @@
 -- Fase 5a · Penjualan: pesanan dari stok, kirim, invoice, pembayaran pembeli, invoice jasa. Jalankan: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(43);
 
 -- ---------------------------------------------------------------- data uji
 insert into auth.users (id, email) values
@@ -118,11 +118,15 @@ select is((select status_tagihan from public.v_invoices where order_id = (select
 select lives_ok($$select public.batalkan_invoice((select id from public.invoices where order_id = (select id from public.sales_orders where catatan = 'psn-3')), 'berat salah')$$, 'invoice tanpa pembayaran bisa dibatalkan');
 select lives_ok($$select public.terbitkan_invoice((select id from public.sales_orders where catatan = 'psn-3'))$$, 'invoice bisa diterbitkan ulang setelah dibatalkan');
 
--- Invoice jasa gudang dingin.
+-- Invoice jasa gudang dingin (simpan) dan invoice Jasa ABF dibikin terpisah (30 Des 2026).
 select lives_ok(
-  $$select public.terbitkan_invoice_jasa('b1000000-0000-0000-0000-000000000062', array['c1000000-0000-0000-0000-000000000061', 'c1000000-0000-0000-0000-000000000062']::uuid[])$$,
+  $$select public.terbitkan_invoice_jasa('b1000000-0000-0000-0000-000000000062', array['c1000000-0000-0000-0000-000000000061']::uuid[])$$,
   'invoice jasa gudang dingin terbit');
-select is((select total::text from public.invoices where jenis = 'gudang_dingin'), '213000.00', 'total invoice jasa = jumlah tagihan jasa');
+select is((select total::text from public.invoices where jenis = 'gudang_dingin'), '38000.00', 'total invoice jasa = jumlah tagihan simpan');
+select lives_ok(
+  $$select public.terbitkan_invoice_jasa('b1000000-0000-0000-0000-000000000062', array['c1000000-0000-0000-0000-000000000062']::uuid[])$$,
+  'invoice jasa ABF terbit');
+select is((select total::text from public.invoices where jenis = 'jasa_abf'), '175000.00', 'tagihan ABF jadi invoice Jasa ABF');
 select is((select count(*)::int from public.service_charges where invoice_id is not null), 2, 'tagihan jasa ditandai sudah ditagihkan');
 select throws_ok(
   $$select public.terbitkan_invoice_jasa('b1000000-0000-0000-0000-000000000062', array['c1000000-0000-0000-0000-000000000061']::uuid[])$$,
