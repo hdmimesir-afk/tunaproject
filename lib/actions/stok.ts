@@ -53,8 +53,23 @@ const TarifOpsional = (pesan: string) => {
   });
 };
 
+/** Tanggal + jam (input datetime-local, WIB) yg boleh kosong: kosong = sekarang. Nggak boleh lewat dari sekarang (30 Des 2026). */
+const WaktuOpsional = (pesan: string) => z.string().trim().optional().transform((s, ctx): string | null => {
+  if (!s) return null;
+  const iso = dariInputWib(s);
+  if (!iso) {
+    ctx.addIssue({ code: "custom", message: `Isi ${pesan} yang bener` });
+    return z.NEVER;
+  }
+  if (new Date(iso).getTime() > Date.now() + 5 * 60_000) {
+    ctx.addIssue({ code: "custom", message: `${pesan[0].toUpperCase()}${pesan.slice(1)} nggak boleh lewat dari sekarang` });
+    return z.NEVER;
+  }
+  return iso;
+});
+
 /* ------------------------------------------------------- ambil stok */
-const FormAmbil = z.object({ unitId: z.uuid(), kg: Kg, alasan: z.string().trim().max(300) });
+const FormAmbil = z.object({ unitId: z.uuid(), kg: Kg, alasan: z.string().trim().max(300), keluar: WaktuOpsional("tanggal keluar") });
 
 export async function ambilStok(_: HasilForm, fd: FormData): Promise<HasilForm> {
   const p = FormAmbil.safeParse(Object.fromEntries(fd.entries()));
@@ -63,7 +78,9 @@ export async function ambilStok(_: HasilForm, fd: FormData): Promise<HasilForm> 
   const tolak = (await izin("stok.write")) && (await izin("gudang.write"));
   if (tolak) return tolak;
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("ambil_stok", { p_unit: p.data.unitId, p_kg: p.data.kg, p_alasan: p.data.alasan });
+  const { data, error } = await supabase.rpc("ambil_stok", {
+    p_unit: p.data.unitId, p_kg: p.data.kg, p_alasan: p.data.alasan, ...(p.data.keluar ? { p_keluar: p.data.keluar } : {}),
+  });
   if (error) return { error: pesanDb(error) };
   refresh();
   const jumlah = (data as { jumlah: number | null } | null)?.jumlah;
@@ -98,6 +115,8 @@ const FormTitipan = z.object({
   // Tarif titipan ini (30 Des 2026): keisi otomatis dari tarif umum, bisa diganti per pelanggan.
   tarifSimpan: TarifOpsional("Isi tarif simpan"),
   tarifAbf: TarifOpsional("Isi harga ABF"),
+  // Tanggal dan jam masuk (30 Des 2026), keisi sekarang tapi bisa diganti kalau dicatat belakangan.
+  masuk: WaktuOpsional("tanggal masuk"),
 });
 
 /** Abis terima titipan: simpan tarif titipannya (fungsi terpisah, biar fungsi terima lama nggak berubah). */
@@ -124,6 +143,7 @@ export async function terimaTitipan(_: HasilForm, fd: FormData): Promise<HasilFo
     p_lokasi: p.data.lokasi, p_perlu_abf: p.data.perluAbf === "on", p_catatan: p.data.catatan,
     ...(p.data.ruanganId ? { p_room: p.data.ruanganId } : {}),
     ...(p.data.siklusId ? { p_cycle: p.data.siklusId } : {}),
+    ...(p.data.masuk ? { p_masuk: p.data.masuk } : {}),
   }, "Titipan diterima.");
   if (hasil?.error || hasil?.kolom) return hasil;
   const salahTarif = await aturTarif(hasil?.id, p.data.tarifSimpan, p.data.perluAbf === "on" ? p.data.tarifAbf : null);

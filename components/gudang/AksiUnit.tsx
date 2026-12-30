@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Btn, Field, TextIn } from "@/components/ui";
 import { KonfirmasiDua } from "@/components/ui/KonfirmasiDua";
 import { PesanForm, pilihCls } from "@/components/ui/PesanForm";
@@ -9,12 +9,15 @@ import type { HasilForm } from "@/lib/actions/auth";
 import { ambilStok, pindahRuangan } from "@/lib/actions/stok";
 import { tampilKg } from "@/lib/logic/grid";
 import type { Ruangan, UnitStok } from "@/lib/types/stok";
+import { jamWib, keInputWib, sekarangInputWib } from "@/lib/waktu";
 
 const kgTeks = (n: number) => `${tampilKg(Math.round(n * 1000))} kg`;
 
 /** Barang keluar dari gudang (titipan diambil pelanggan). Tagihan jasa titipan dibuat otomatis. */
 export function FormAmbil({ unit, onTutup }: { unit: UnitStok; onTutup: () => void }) {
   const [state, action, pending] = useActionState<HasilForm, FormData>(ambilStok, undefined);
+  // Tanggal keluar awalnya sekarang (WIB), biaya simpan dihitung sampai tanggal ini (30 Des 2026).
+  const [sekarang] = useState(sekarangInputWib);
   useEffect(() => { if (state?.pesan) onTutup(); }, [state, onTutup]);
   return (
     <form action={action} className="space-y-3">
@@ -22,6 +25,9 @@ export function FormAmbil({ unit, onTutup }: { unit: UnitStok; onTutup: () => vo
       <PesanForm state={state?.error ? state : undefined} />
       <p className="text-[13px]" style={{ color: MUTED }}>{unit.pemilik_nama} · {unit.product_nama}{unit.grade_kode ? ` ${unit.grade_kode}` : ""} · sisa {kgTeks(unit.sisa_kg)}</p>
       <Field label="Berat keluar, hasil timbang ulang (kg)" error={state?.kolom?.kg?.[0]}><TextIn name="kg" inputMode="decimal" placeholder="0,000" required /></Field>
+      <Field label="Tanggal keluar (WIB)" hint={`Ganti kalau dicatat belakangan. Masuk ${jamWib(unit.masuk_pada)}.`} error={state?.kolom?.keluar?.[0]}>
+        <TextIn name="keluar" type="datetime-local" defaultValue={sekarang} min={keInputWib(unit.masuk_pada)} max={sekarang} required />
+      </Field>
       <Field label="Keterangan" hint="Misalnya tujuan kirim."><TextIn name="alasan" maxLength={300} /></Field>
       {unit.buyer_id && <p className="rounded-xl px-3 py-2 text-[12.5px]" style={{ background: "#FBF0D5", color: "#8A5A00" }}>Ini titipan pelanggan. Tagihan jasanya dibuat otomatis pas diambil.</p>}
       <KonfirmasiDua full label="Catat pengambilan" labelYa="Ya, ambil dari gudang" pending={pending} pesan="Stok bakal berkurang sesuai berat yang ditimbang. Lanjut?" />

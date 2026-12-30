@@ -98,6 +98,8 @@ function FormTitipan({ pelanggan, produk, grade, ruangan, proyekTitip, proyekAwa
   const [perluAbf, setPerluAbf] = useState(abf);
   const [proyek, setProyek] = useState(proyekAwal ?? "");
   const [buyer, setBuyer] = useState(() => proyekTitip.find((x) => x.id === proyekAwal)?.pt_id ?? "");
+  // Tanggal masuk awalnya sekarang (WIB); form ini cuma kebuka di browser jadi nggak bentrok sama render server.
+  const [masukAwal] = useState(sekarangInputWib);
   useEffect(() => { if (state?.pesan) onTutup(); }, [state, onTutup]);
   const pilihProyek = (id: string) => {
     setProyek(id);
@@ -130,6 +132,9 @@ function FormTitipan({ pelanggan, produk, grade, ruangan, proyekTitip, proyekAwa
               <Field label="Kondisi"><select name="kondisi" className={pilihCls} value={kondisi} onChange={(e) => setKondisi(e.target.value)}><option value="fresh">Fresh</option><option value="beku">Beku</option></select></Field>
             )}
             <Field label="Berat (kg)" error={state?.kolom?.kg?.[0]}><TextIn name="kg" inputMode="decimal" placeholder="0,000" required /></Field>
+            <Field label="Tanggal masuk (WIB)" hint="Ganti kalau dicatat belakangan." error={state?.kolom?.masuk?.[0]}>
+              <TextIn name="masuk" type="datetime-local" defaultValue={masukAwal} max={masukAwal} required />
+            </Field>
           </div>
           {ruangan.length > 0 && <PilihRuangan ruangan={ruangan} />}
           <Field label="Rak atau posisi" hint="Boleh kosong."><TextIn name="lokasi" maxLength={60} /></Field>
