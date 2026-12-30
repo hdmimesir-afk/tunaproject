@@ -38,7 +38,9 @@ export async function HalamanGudang({ bagian, searchParams }: { bagian: "gudang"
     titip ? daftarPT() : Promise.resolve([]),
   ]);
   const sendiri = units.filter((u) => u.buyer_id === null && u.status === "aktif" && !u.langsung_kirim);
-  const titipan = units.filter((u) => u.buyer_id !== null);
+  // Hasil jasa produksi (punya pelanggan, dari produksi) dipisah dari titipan biasa (30 Des 2026): tampil di Gudang Dingin.
+  const titipan = units.filter((u) => u.buyer_id !== null && u.production_id === null);
+  const hasilJasa = units.filter((u) => u.buyer_id !== null && u.production_id !== null && u.status === "aktif");
   const bolehLampiran = boleh(sesi, "dokumen.read");
   const idAktif = titipan.filter((u) => u.status === "aktif").map((u) => u.id);
   const [dokumen, koreksi, pengguna] = await Promise.all([
@@ -54,7 +56,7 @@ export async function HalamanGudang({ bagian, searchParams }: { bagian: "gudang"
   return (
     <GudangKelola key={titipAwal.data ?? "-"} bagian={bagian} tarifUmum={{ simpan: berlaku("simpan", 76), abf: berlaku("abf", 3500) }}
       atas={bagian === "titip" ? <ProyekTitip proyek={proyek} pt={pt} hariIni={hari} bolehBuat={bolehProyek} /> : null}
-      titipan={titipan} sendiri={sendiri} bolehStok={boleh(sesi, "stok.write")} isi={isi} ruangan={ruangan} tagihan={tagihan} tarif={titip ? [] : tarif} booking={booking}
+      titipan={titipan} hasilJasa={hasilJasa} sendiri={sendiri} bolehStok={boleh(sesi, "stok.write")} isi={isi} ruangan={ruangan} tagihan={tagihan} tarif={titip ? [] : tarif} booking={booking}
       pelanggan={pelanggan} produk={produk} grade={grade} mitra={mitra} bolehTulis={bolehTulis}
       proyekTitip={proyek.filter((x) => x.lini_bisnis === "titip")} titipAwal={titipAwal.success ? titipAwal.data : null} koreksi={koreksi} pengguna={pengguna} bolehTarif={boleh(sesi, "pengaturan.write")} hariIni={hariIni()}
       lampiran={bolehLampiran ? { dokumen, bolehTulis: boleh(sesi, "dokumen.write") } : null} />

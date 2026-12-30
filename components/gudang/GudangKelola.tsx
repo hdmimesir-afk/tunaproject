@@ -31,6 +31,8 @@ type Props = {
   /** Isian tambahan di atas daftar titipan (daftar proyek titip, tombol bikin proyek). */
   atas?: ReactNode;
   titipan: UnitStok[];
+  /** Hasil jasa produksi punya pelanggan yg masih di gudang (30 Des 2026): dipisah dari titipan, tampil di Gudang Dingin. */
+  hasilJasa: UnitStok[];
   /** Stok milik sendiri (hasil produksi) yang masih di gudang, buat dipindah ruangan. */
   sendiri: UnitStok[];
   /** Izin stok.write: pindah dan ambil stok sendiri. */
@@ -291,7 +293,7 @@ function AksiBooking({ b, booking, onTutup }: { b: Booking; booking: Booking[]; 
 }
 
 /* --------------------------------------------------------------- utama */
-export function GudangKelola({ bagian, tarifUmum, atas, titipan, sendiri, isi, ruangan, tagihan: semuaTagihan, tarif, booking, pelanggan, produk, grade, mitra, bolehTulis, bolehStok, bolehTarif, hariIni, lampiran, proyekTitip, titipAwal, koreksi, pengguna }: Props) {
+export function GudangKelola({ bagian, tarifUmum, atas, titipan, hasilJasa, sendiri, isi, ruangan, tagihan: semuaTagihan, tarif, booking, pelanggan, produk, grade, mitra, bolehTulis, bolehStok, bolehTarif, hariIni, lampiran, proyekTitip, titipAwal, koreksi, pengguna }: Props) {
   const [koreksiUnit, setKoreksiUnit] = useState<UnitStok | null>(null);
   const [tarifUnit, setTarifUnit] = useState<UnitStok | null>(null);
   const halAbf = bagian === "abf";
@@ -309,6 +311,10 @@ export function GudangKelola({ bagian, tarifUmum, atas, titipan, sendiri, isi, r
   const [aksi, setAksi] = useState<Booking | null>(null);
   const aktif = titipan.filter((u) => u.status === "aktif" && (!halAbf || u.perlu_abf));
   const total = isi.isi_sendiri_kg + isi.isi_titipan_kg;
+  // Kapasitas total cuma peringatan (30 Des 2026): titipan tetap bisa disimpan walau gudang udah lewat kapasitas.
+  const peringatan = isi.kapasitas_kg > 0 && total > isi.kapasitas_kg
+    ? `Isi gudang ${kgTeks(total)} udah lewat kapasitas ${kgTeks(isi.kapasitas_kg)}. Barang tetap bisa disimpan, tapi cek lagi angka kapasitas ruangan di Gudang Dingin atau keluarin barang yg udah diambil.`
+    : null;
   const kapasitasRuangan = ruangan.reduce((a, r) => a + Math.round(r.kapasitas_kg * 1000), 0) / 1000;
   const persen = kapasitasRuangan > 0 ? (isiRuangan / kapasitasRuangan) * 100 : null;
   const aturanBerlaku = tarif.filter((a, i, semua) => semua.findIndex((x) => x.jenis === a.jenis) === i);
@@ -320,11 +326,15 @@ export function GudangKelola({ bagian, tarifUmum, atas, titipan, sendiri, isi, r
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
         {halAbf
           ? <Stat value={kgTeks(aktif.reduce((a, u) => a + Math.round(u.sisa_kg * 1000), 0) / 1000)} label="Barang ABF masih di gudang" />
-          : <Stat value={kgTeks(isi.isi_titipan_kg)} label="Titipan di gudang" />}
+          : bagian === "titip"
+            ? <Stat value={kgTeks(aktif.reduce((a, u) => a + Math.round(u.sisa_kg * 1000), 0) / 1000)} label="Titipan di gudang" />
+            : <Stat value={kgTeks(isi.isi_titipan_kg)} label="Titipan dan hasil jasa di gudang" />}
         {bagian !== "gudang" ? <Stat value={String(new Set(aktif.map((u) => u.pemilik_nama)).size)} label="Pemilik titipan" /> : <Stat value={kgTeks(isi.isi_sendiri_kg)} label="Stok sendiri di gudang" />}
         <Stat value={persen === null ? "—" : `${persen.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`} label="Isi ruangan tercatat" tone={persen !== null && persen > 90 ? "warn" : undefined} />
         <Stat value={rp(tagihan.reduce((a, t) => a + Math.round(t.jumlah * 100), 0) / 100)} label={halAbf ? "Total tagihan ABF tercatat" : "Total tagihan jasa tercatat"} />
       </div>
+
+      {peringatan && <p className="rounded-xl px-3 py-2 text-[12.5px]" style={{ background: "#FBF0D5", color: "#8A5A00" }}>{peringatan}</p>}
 
       {atas}
 
@@ -392,6 +402,29 @@ export function GudangKelola({ bagian, tarifUmum, atas, titipan, sendiri, isi, r
           ) : null)}
         />
         <p className="px-2.5 pb-2 pt-2 text-[12px]" style={{ color: MUTED }}>Hasil produksi masuk sendiri begitu disetujui Owner, awalnya belum ditempatkan. Pindahin ke ruangannya dari sini. Yg dijual keluar lewat Penjualan.</p>
+      </Card>
+      )}
+
+      {bagian === "gudang" && (
+      <Card title="Hasil jasa produksi pelanggan" right={<span className="px-1 text-[12px]" style={{ color: MUTED }}>punya pelanggan jasa</span>}>
+        <DataList
+          rows={hasilJasa}
+          empty="Nggak ada hasil jasa produksi di gudang."
+          cari={(u) => `${u.pemilik_nama} ${u.kode} ${u.product_nama} ${u.grade_kode ?? ""} ${u.production_kode ?? ""} ${u.lokasi} ${u.room_id ? namaRuangan.get(u.room_id) ?? "" : "belum ditempatkan"}`}
+          cols={[
+            { h: "Pelanggan", r: (u: UnitStok) => <><span className="font-medium">{u.pemilik_nama}</span><span className="block text-[12px]" style={{ color: MUTED }}>{u.kode}{u.production_kode ? ` · ${u.production_kode}` : ""}</span></> },
+            { h: "Produk", r: (u) => `${u.product_nama}${u.grade_kode ? ` · ${u.grade_kode}` : ""}` },
+            { h: "Ruangan", r: (u) => (u.room_id ? namaRuangan.get(u.room_id) ?? "-" : "Belum ditempatkan") + (u.lokasi ? ` · ${u.lokasi}` : "") },
+            { h: "Sisa", r: (u) => kgTeks(u.sisa_kg), right: true },
+          ]}
+          actions={(u) => (bolehTulis ? (
+            <>
+              {ruangan.length > 0 && <Btn size="sm" v="light" onClick={() => setPindah(u)}>Pindah</Btn>}
+              <Btn size="sm" v="ghost" onClick={() => setAmbil(u)}>Ambil</Btn>
+            </>
+          ) : null)}
+        />
+        <p className="px-2.5 pb-2 pt-2 text-[12px]" style={{ color: MUTED }}>Hasil proses loin proyek jasa masuk ke sini otomatis, dipisah dari Titip barang. Ambil kalau barangnya udah dibawa pelanggan.</p>
       </Card>
       )}
 

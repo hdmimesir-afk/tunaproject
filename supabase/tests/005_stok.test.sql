@@ -66,9 +66,10 @@ select lives_ok(
   $$select public.terima_titipan('b1000000-0000-0000-0000-000000000051', (select id from public.products where nama = 'Loin tuna'), null, 'fresh', 1000, 'TIT-1', true)$$,
   'titipan fresh masuk dengan ABF');
 select is((select jumlah::text from public.service_charges where jenis = 'abf' and unit_id = (select id from public.storage_units where lokasi = 'TIT-1')), '3500000.00', 'tagihan ABF 1000 kg x Rp3.500');
-select throws_ok(
+-- 30 Des 2026: kapasitas total gudang cuma peringatan di layar, titipan yg bikin gudang lewat kapasitas tetap masuk.
+select lives_ok(
   $$select public.terima_titipan('b1000000-0000-0000-0000-000000000051', (select id from public.products where nama = 'Loin tuna'), null, 'beku', 17000, 'TIT-X')$$,
-  'KT001', null, 'titipan yang melebihi kapasitas 17.500 kg ditolak');
+  'titipan yang bikin gudang lewat kapasitas 17.500 kg tetap diterima');
 
 -- Tagihan simpan saat ambil sebagian (ikan dianggap masuk 12 hari lalu).
 reset role;
