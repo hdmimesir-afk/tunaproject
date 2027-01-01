@@ -6,7 +6,7 @@ import { KonfirmasiDua } from "@/components/ui/KonfirmasiDua";
 import { PesanForm, pilihCls } from "@/components/ui/PesanForm";
 import { INK, MUTED } from "@/components/ui/tokens";
 import type { HasilForm } from "@/lib/actions/auth";
-import { batalkanBooking, buatBooking, pindahBooking, terimaTitipan, ubahRuangan, ubahTarif, ubahTarifTitipan } from "@/lib/actions/stok";
+import { batalkanBooking, buatBooking, koreksiHariTagihan, pindahBooking, terimaTitipan, ubahRuangan, ubahTarif, ubahTarifTitipan } from "@/lib/actions/stok";
 import { rp, tanggal } from "@/lib/format";
 import { tampilKg } from "@/lib/logic/grid";
 import { cariBentrok, slotKosong } from "@/lib/logic/jadwal";
@@ -196,9 +196,38 @@ function RincianTagihan({ t, onTutup }: { t: Tagihan; onTutup: () => void }) {
           {r.dasar_berat ? ` · dasar berat: ${r.dasar_berat}` : ""}{r.kg_timbang_keluar ? ` · timbang keluar ${tampilKg(Math.round(r.kg_timbang_keluar * 1000))} kg` : ""}
         </p>
       </Inner>
+      {r.hari_dikoreksi && (
+        <p className="rounded-xl px-3 py-2 text-[12.5px]" style={{ background: "#FBF0D5", color: "#8A5A00" }}>
+          Hari dikoreksi dari {r.hari_sebelum ?? "-"} jadi {t.hari_ditagih} hari{r.alasan_koreksi ? `: ${r.alasan_koreksi}` : ""}.
+        </p>
+      )}
       <div className="flex justify-between text-[15px] font-semibold" style={{ color: INK }}><span>Total</span><span>{rp(t.jumlah)}</span></div>
       <Btn full v="light" onClick={() => window.print()}>Cetak rincian</Btn>
     </Modal>
+  );
+}
+
+/** Koreksi jumlah hari tagihan simpan (1 Jan 2027). Jumlah dihitung ulang otomatis, wajib alasan. */
+function FormKoreksiHari({ t, onTutup }: { t: Tagihan; onTutup: () => void }) {
+  const [state, action, pending] = useActionState<HasilForm, FormData>(koreksiHariTagihan, undefined);
+  const [hari, setHari] = useState(String(t.hari_ditagih));
+  useEffect(() => { if (state?.pesan) onTutup(); }, [state, onTutup]);
+  const n = Number(hari);
+  const jumlahBaru = Number.isInteger(n) && n > 0 ? Math.round(t.kg_dasar * t.tarif_per_kg * n * 100) / 100 : null;
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="tagihanId" value={t.id} />
+      <PesanForm state={state?.error ? state : undefined} />
+      <p className="text-[13px]" style={{ color: MUTED }}>{t.pemilik_nama} · {kgTeks(t.kg_dasar)} × {rp(t.tarif_per_kg)}/kg/hari · sekarang {t.hari_ditagih} hari = {rp(t.jumlah)}</p>
+      <Field label="Jumlah hari yang bener" error={state?.kolom?.hari?.[0]}>
+        <TextIn name="hari" type="number" min="1" max="3650" step="1" value={hari} onChange={(e) => setHari(e.target.value)} required />
+      </Field>
+      {jumlahBaru !== null && <p className="text-[13px]" style={{ color: INK }}>Jumlah baru: <b>{rp(jumlahBaru)}</b></p>}
+      <Field label="Alasan koreksi" hint="Wajib. Misalnya salah hitung hari." error={state?.kolom?.alasan?.[0]}>
+        <TextIn name="alasan" maxLength={500} required />
+      </Field>
+      <Btn type="submit" full disabled={pending}>{pending ? "Menyimpan..." : "Simpan koreksi"}</Btn>
+    </form>
   );
 }
 
@@ -311,6 +340,7 @@ export function GudangKelola({ bagian, tarifUmum, atas, titipan, hasilJasa, send
   const namaRuangan = new Map(ruangan.map((r) => [r.id, r.nama]));
   const isiRuangan = ruangan.reduce((a, r) => a + Math.round(r.isi_kg * 1000), 0) / 1000;
   const [rincian, setRincian] = useState<Tagihan | null>(null);
+  const [koreksiHari, setKoreksiHari] = useState<Tagihan | null>(null);
   const [ubah, setUbah] = useState<AturanTarif | null>(null);
   const [jadwalBaru, setJadwalBaru] = useState(false);
   const [aksi, setAksi] = useState<Booking | null>(null);
@@ -446,7 +476,12 @@ export function GudangKelola({ bagian, tarifUmum, atas, titipan, hasilJasa, send
             { h: "Hari", r: (t) => (t.jenis === "abf" ? "-" : String(t.hari_ditagih)), right: true },
             { h: "Jumlah", r: (t) => rp(t.jumlah), right: true },
           ]}
-          actions={(t) => <Btn size="sm" v="light" onClick={() => setRincian(t)}>Rincian</Btn>}
+          actions={(t) => (
+            <span className="flex gap-1.5">
+              {bolehTulis && t.jenis === "simpan" && !t.invoice_id && <Btn size="sm" v="light" onClick={() => setKoreksiHari(t)}>Koreksi</Btn>}
+              <Btn size="sm" v="light" onClick={() => setRincian(t)}>Rincian</Btn>
+            </span>
+          )}
         />
       </Card>
       )}
@@ -493,6 +528,7 @@ export function GudangKelola({ bagian, tarifUmum, atas, titipan, hasilJasa, send
       {pindah && <Modal title={`Pindah ${pindah.kode}`} onClose={() => setPindah(null)}><FormPindah unit={pindah} ruangan={ruangan} onTutup={() => setPindah(null)} /></Modal>}
       {aturRuangan && <Modal title={`Atur ${aturRuangan.nama}`} onClose={() => setAturRuangan(null)}><FormRuangan r={aturRuangan} onTutup={() => setAturRuangan(null)} /></Modal>}
       {rincian && <RincianTagihan t={rincian} onTutup={() => setRincian(null)} />}
+      {koreksiHari && <Modal title={`Koreksi hari ${koreksiHari.kode}`} onClose={() => setKoreksiHari(null)}><FormKoreksiHari t={koreksiHari} onTutup={() => setKoreksiHari(null)} /></Modal>}
       {koreksiUnit && (
         <KoreksiTitipan key={koreksiUnit.id} unit={koreksiUnit} pelanggan={pelanggan} produk={produk} grade={grade}
           proyek={proyekTitip.map((x) => ({ id: x.id, label: x.label }))} koreksi={koreksi} pengguna={pengguna} onTutup={() => setKoreksiUnit(null)} />

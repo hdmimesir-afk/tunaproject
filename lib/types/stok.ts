@@ -67,6 +67,10 @@ export type RincianTagihan = {
   dasar_berat?: string;
   kg_timbang_keluar?: number;
   dikonfirmasi?: boolean;
+  /** Koreksi hari manual (1 Jan 2027). */
+  hari_dikoreksi?: boolean;
+  hari_sebelum?: number;
+  alasan_koreksi?: string;
 };
 
 export type Tagihan = {
@@ -84,6 +88,7 @@ export type Tagihan = {
   masuk_pada: string;
   keluar_pada: string | null;
   dibuat_pada: string;
+  invoice_id: string | null;
 };
 
 export type AturanTarif = {

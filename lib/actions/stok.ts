@@ -167,6 +167,19 @@ export async function ubahTarifTitipan(_: HasilForm, fd: FormData): Promise<Hasi
   }, "Tarif titipan disimpan.");
 }
 
+/** Koreksi jumlah hari tagihan simpan yg belum masuk invoice (1 Jan 2027). Jumlah dihitung ulang, wajib alasan. */
+export async function koreksiHariTagihan(_: HasilForm, fd: FormData): Promise<HasilForm> {
+  const p = z.object({
+    tagihanId: z.uuid(),
+    hari: z.coerce.number({ message: "Isi jumlah hari" }).int("Isi angka bulat").min(1, "Minimal 1 hari").max(3650, "Maksimal 3650 hari"),
+    alasan: z.string().trim().min(1, "Tulis alasan koreksinya").max(500, "Maksimal 500 huruf"),
+  }).safeParse(Object.fromEntries(fd.entries()));
+  if (!p.success) return { kolom: z.flattenError(p.error).fieldErrors };
+  return panggil("gudang.write", "koreksi_hari_tagihan", {
+    p_charge: p.data.tagihanId, p_hari: p.data.hari, p_alasan: p.data.alasan,
+  }, "Hari tagihan dikoreksi.");
+}
+
 /* ----------------------------------------------------- ruangan gudang */
 export async function pindahRuangan(_: HasilForm, fd: FormData): Promise<HasilForm> {
   const p = z.object({ unitId: z.uuid(), ruanganId: z.uuid("Pilih ruangan tujuan") }).safeParse(Object.fromEntries(fd.entries()));
